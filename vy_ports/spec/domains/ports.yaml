@@ -12,6 +12,7 @@ rules:
   PRT-R01: the inventory collects TCP and UDP sockets over IPv4/IPv6 in every state via gopsutil net.Connections, each with local/remote address, port, state, PID and UID
   PRT-R02: sockets whose PID cannot be resolved (pid 0, owned by another user) still appear with process fields shown as "-"
   PRT-R09: rows with no address data at all (empty local and remote) are omitted from the inventory
+  PRT-R10: the process label is the comm name; when comm is a thread name ("MainThread" or "*-MainThread") it falls back to the exe basename, then to cmdline[0] basename, then "-"; PPID is enriched for tree rendering
   PRT-R03: process enrichment adds name and username per PID via gopsutil process; a dead or unreadable process degrades to "-" without failing the listing
   PRT-R04: "filters combine with AND: -port (comma list), -pid, -proc (case-insensitive substring on process name), -proto tcp|udp|tcp4|tcp6|udp4|udp6|all (default all), -listen (LISTEN state only)"
   PRT-R05: sort applies after filtering; -sort accepts port|pid|proto|proc|state, default ascending numeric port then pid
@@ -22,13 +23,14 @@ use_cases:
   PRT-UC01:
     priority: P1
     story: Admin lists sockets filtered to find who owns a resource
-    rules: [PRT-R01, PRT-R02, PRT-R03, PRT-R04, PRT-R05, PRT-R09]
+    rules: [PRT-R01, PRT-R02, PRT-R03, PRT-R04, PRT-R05, PRT-R09, PRT-R10]
     acceptance:
       - "Given sockets exist, when the tool runs unfiltered, then every socket row shows proto/local/remote/state/pid/process"
       - "Given -port 8080 -proto tcp, when listing, then only TCP sockets with local or remote port 8080 appear"
       - "Given a socket owned by another user, when listed, then its PID/process columns show '-' instead of erroring"
       - "Given rows with empty local+remote address, when listed, then they are omitted"
       - "Given -proto tcp4, when listed, then only tcp4 rows appear"
+      - "Given comm 'node-MainThread' and exe 'node', when listed, then PROCESS shows 'node'"
   PRT-UC02:
     priority: P1
     story: Admin frees a port by killing every process bound to it

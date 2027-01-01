@@ -3,6 +3,7 @@ package main
 
 import (
 	"fmt"
+	"path/filepath"
 	"sort"
 	"strings"
 
@@ -22,6 +23,7 @@ type socket struct {
 	UID   int32  `json:"uid"`
 	Proc  string `json:"proc"`
 	User  string `json:"user"`
+	PPid  int32  `json:"ppid"`
 }
 
 // filters combine with AND over the inventory (PRT-R04).
@@ -52,6 +54,48 @@ var procUser = func(pid int32) (string, error) {
 		return "", err
 	}
 	return p.Username()
+}
+
+// procExe/procCmdline/procPpid enrich the label and the tree (PRT-R10).
+var procExe = func(pid int32) (string, error) {
+	p, err := process.NewProcess(pid)
+	if err != nil {
+		return "", err
+	}
+	return p.Exe()
+}
+var procCmdline = func(pid int32) (string, error) {
+	p, err := process.NewProcess(pid)
+	if err != nil {
+		return "", err
+	}
+	return p.Cmdline()
+}
+var procPpid = func(pid int32) (int32, error) {
+	p, err := process.NewProcess(pid)
+	if err != nil {
+		return 0, err
+	}
+	return p.Ppid()
+}
+
+// friendlyName resolves the display label: comm unless it is a thread
+// name, then the exe basename, then cmdline[0], then "-" (PRT-R10).
+func friendlyName(pid int32) string {
+	n, err := procName(pid)
+	if err != nil || n == "" {
+		return "-"
+	}
+	if n != "MainThread" && !strings.HasSuffix(n, "-MainThread") {
+		return n
+	}
+	if exe, err := procExe(pid); err == nil && exe != "" {
+		return filepath.Base(exe)
+	}
+	if cmd, err := procCmdline(pid); err == nil && cmd != "" {
+		return filepath.Base(strings.Fields(cmd)[0])
+	}
+	return "-"
 }
 
 // protoName maps the connection family+type to a short protocol label (PRT-R01).
@@ -100,12 +144,13 @@ func collect() ([]socket, error) {
 			Proc:  "-",
 			User:  "-",
 		}
-		if s.PID > 0 { // PRT-R02, PRT-R03
-			if n, err := procName(s.PID); err == nil {
-				s.Proc = n
-			}
+		if s.PID > 0 { // PRT-R02, PRT-R03, PRT-R10
+			s.Proc = friendlyName(s.PID)
 			if u, err := procUser(s.PID); err == nil {
 				s.User = u
+			}
+			if pp, err := procPpid(s.PID); err == nil {
+				s.PPid = pp
 			}
 		}
 		socks = append(socks, s)

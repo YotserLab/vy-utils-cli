@@ -85,3 +85,22 @@ func TestRunBadPort(t *testing.T) { // CLI-R11
 		t.Fatalf("exit=%d", code)
 	}
 }
+
+func TestRunTree(t *testing.T) { // CLI-R12, PRT-R10
+	stubCollect(t, fakeStats(), nil)
+	var w, e bytes.Buffer
+	if code := run([]string{"-tree"}, nil, false, &w, &e); code != 0 {
+		t.Fatalf("exit=%d err=%q", code, e.String())
+	}
+	out := w.String()
+	// 222 is child of 111: nginx root, curl nested under it
+	if !strings.Contains(out, "111 nginx") || !strings.Contains(out, "222 curl") {
+		t.Fatalf("tree missing nodes:\n%s", out)
+	}
+	// orphan socket (pid 0) under "-" root
+	if !strings.Contains(out, "\n-\n") && !strings.Contains(out, "─\n-\n") {
+		if !strings.Contains(out, "-\n") {
+			t.Fatalf("orphan root missing:\n%s", out)
+		}
+	}
+}

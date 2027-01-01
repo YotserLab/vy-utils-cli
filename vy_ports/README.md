@@ -14,6 +14,7 @@ vyport -port 8080               # filtra por porta (aceita lista: 80,443)
 vyport -pid 1234 -proc node     # combina filtros com AND
 vyport -proto udp -sort proc    # filtro por protocolo + sort
 vyport -json                    # saída JSON para scripts
+vyport -tree                    # árvore de processos (PPID) com sockets aninhados
 vyport -watch -i 500ms          # TUI ao vivo (s sort · / search · k kill · q quit)
 vyport kill 8080                # pergunta y/N e mata o(s) PID(s) na :8080
 vyport kill -y -9 8080          # sem confirmação, SIGKILL

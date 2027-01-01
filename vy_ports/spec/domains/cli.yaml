@@ -20,15 +20,17 @@ rules:
   CLI-R09: when filters leave zero sockets in one-shot mode the tool prints "no matching sockets" to stderr and exits 1
   CLI-R10: pressing k in watch mode resolves and signals the selected socket's PID through the same kill flow, asking a Y/N overlay; Esc or N cancels
   CLI-R11: -port values and the kill <port> argument must be integers in 1..65535 (comma list allowed for -port); anything else exits 2 with a usage error
+  CLI-R12: "-tree prints the process forest instead of the table: one 'pid name' line per owning process with its socket rows indented below, children nested under parents via PPID walk, unresolvable PIDs under a '-' root"
 use_cases:
   CLI-UC01:
     priority: P1
     story: Admin runs the tool and reads the socket table
-    rules: [CLI-R01, CLI-R02, CLI-R08, CLI-R09, CLI-R11]
+    rules: [CLI-R01, CLI-R02, CLI-R08, CLI-R09, CLI-R11, CLI-R12]
     acceptance:
       - "Given sockets exist, when the tool runs, then a PROTO/LOCAL/REMOTE/STATE/PID/USER/PROCESS table prints"
       - "Given -port abc, when parsed, then exit code is 2 with a usage error"
       - "Given -version, when parsed, then the semver prints and exit is 0"
+      - "Given -tree, when a pid has a parent also owning sockets, then it renders nested under the parent"
   CLI-UC02:
     priority: P1
     story: Admin kills the process bound to a port without accidental kills

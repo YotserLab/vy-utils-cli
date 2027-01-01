@@ -24,7 +24,25 @@ func fakeStats() []net.ConnectionStat {
 func stubCollect(t *testing.T, stats []net.ConnectionStat, err error) {
 	t.Helper()
 	oldConn, oldName, oldUser := connSource, procName, procUser
+	oldExe, oldCmd, oldPpid := procExe, procCmdline, procPpid
 	connSource = func() ([]net.ConnectionStat, error) { return stats, err }
+	procExe = func(pid int32) (string, error) {
+		exes := map[int32]string{111: "/usr/sbin/nginx", 222: "/usr/bin/curl", 333: "/usr/sbin/dnsmasq", 444: "/usr/bin/node"}
+		if e, ok := exes[pid]; ok {
+			return e, nil
+		}
+		return "", errors.New("no such process")
+	}
+	procCmdline = func(pid int32) (string, error) {
+		return "", errors.New("no such process")
+	}
+	procPpid = func(pid int32) (int32, error) {
+		ppids := map[int32]int32{111: 1, 222: 111, 333: 1, 444: 111}
+		if p, ok := ppids[pid]; ok {
+			return p, nil
+		}
+		return 1, nil
+	}
 	procName = func(pid int32) (string, error) {
 		names := map[int32]string{111: "nginx", 222: "curl", 333: "dnsmasq"}
 		if n, ok := names[pid]; ok {
@@ -38,7 +56,10 @@ func stubCollect(t *testing.T, stats []net.ConnectionStat, err error) {
 		}
 		return "", errors.New("no such process")
 	}
-	t.Cleanup(func() { connSource, procName, procUser = oldConn, oldName, oldUser })
+	t.Cleanup(func() {
+		connSource, procName, procUser = oldConn, oldName, oldUser
+		procExe, procCmdline, procPpid = oldExe, oldCmd, oldPpid
+	})
 }
 
 func TestCollectEnrichesAndDegrades(t *testing.T) { // PRT-R01, PRT-R02, PRT-R03
@@ -124,5 +145,41 @@ func TestSort(t *testing.T) { // PRT-R05
 	sortSocks(socks, "bogus") // falls back to port
 	if socks[0].LPort != 53 {
 		t.Fatal("bad key should sort by port")
+	}
+}
+
+func TestFriendlyNameThreadSuffix(t *testing.T) { // PRT-R10
+	stubCollect(t, fakeStats(), nil)
+	oldName := procName
+	procName = func(pid int32) (string, error) {
+		if pid == 444 {
+			return "node-MainThread", nil
+		}
+		if pid == 555 {
+			return "MainThread", nil
+		}
+		return oldName(pid)
+	}
+	defer func() { procName = oldName }()
+
+	if got := friendlyName(444); got != "node" { // exe basename wins
+		t.Fatalf("friendlyName(444) = %q", got)
+	}
+	// comm MainThread + no exe + no cmdline -> "-"
+	if got := friendlyName(555); got != "-" {
+		t.Fatalf("friendlyName(555) = %q", got)
+	}
+	if got := friendlyName(111); got != "nginx" { // normal comm kept
+		t.Fatalf("friendlyName(111) = %q", got)
+	}
+}
+
+func TestCollectPPid(t *testing.T) { // PRT-R10
+	stubCollect(t, fakeStats(), nil)
+	socks, _ := collect()
+	for _, s := range socks {
+		if s.PID == 222 && s.PPid != 111 {
+			t.Fatalf("pid 222 ppid = %d, want 111", s.PPid)
+		}
 	}
 }

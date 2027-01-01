@@ -20,6 +20,7 @@ type opts struct {
 	f       filters
 	sortKey string
 	json    bool
+	tree    bool
 	watch   bool
 	inter   time.Duration
 	verbose int
@@ -64,6 +65,7 @@ func newFlagSet(errW io.Writer, o *opts, version *bool) *flag.FlagSet {
 	fs.BoolVar(&o.f.listen, "listen", false, "LISTEN sockets only")
 	fs.StringVar(&o.sortKey, "sort", "port", "sort key: port|pid|proto|proc|state")
 	fs.BoolVar(&o.json, "json", false, "JSON output")
+	fs.BoolVar(&o.tree, "tree", false, "hierarchical process tree")
 	fs.BoolVar(&o.watch, "watch", false, "live TUI dashboard")
 	fs.DurationVar(&o.inter, "i", time.Second, "watch refresh interval")
 	fs.IntVar(&o.verbose, "v", 0, "verbosity level (-v, -vv, -vvv)")
@@ -156,6 +158,10 @@ func run(args []string, in io.Reader, tty bool, w, errW io.Writer) int {
 	if len(socks) == 0 { // CLI-R09
 		fmt.Fprintln(errW, "no matching sockets")
 		return 1
+	}
+	if o.tree { // CLI-R12
+		renderTree(socks, w)
+		return 0
 	}
 	renderTable(socks, w) // CLI-R01
 	return 0
