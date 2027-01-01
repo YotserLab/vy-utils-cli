@@ -21,3 +21,41 @@ security.05: "na: no sessions, cookies or HTTP surface"   # CSRF/CORS/cookies (H
 security.06: "na: no network endpoints; kill is local and user-confirmed"   # Rate limit or abuse protection on sensitive endpoints?
 security.07: "na: logs show only pids/ports/hosts, no sensitive data"   # Is sensitive data masked in logs and error responses?
 security.08: "yes NF02"   # Are dependencies pinned and is there a plan to patch vulnerabilities?
+
+# --- pack ui: app with a user interface
+ui.01: "?"   # Do all screens have loading, empty, error and success states?
+ui.02: "?"   # Form validation: when does it happen and are there per-field messages?
+ui.03: "?"   # Do destructive actions ask for confirmation and allow undo when possible?
+ui.04: "?"   # Is double click/resubmission blocked during the request?
+ui.05: "?"   # Protected routes, post-login redirect and 404 page?
+ui.06: "?"   # Responsiveness (mobile) and basic accessibility (keyboard, contrast, labels)?
+ui.07: "?"   # Language and formats (locale, date, currency); is i18n planned?
+ui.08: "?"   # Session expired in the middle of an action: what happens to what the user typed?
+
+# --- pack listings: screens or endpoints that list, search or filter data
+listings.01: "?"   # Pagination (cursor or page), default and maximum size?
+listings.02: "?"   # Stable default sort order and which fields are sortable?
+listings.03: "?"   # Available filters and how they combine?
+listings.04: "?"   # Text search: fields, accents, case sensitivity, minimum characters?
+listings.05: "?"   # Empty state and no-search-results state?
+listings.06: "?"   # Export (CSV/PDF): limits and permissions?
+listings.07: "?"   # Performance with high volume (indexes, limits)?
+
+# --- pack ui: app with a user interface
+ui.01: "yes GUI-R01"   # What does the first screen show and how does the user reach the main flow?
+ui.02: "yes GUI-R02"   # How is empty/loading/error state shown in the UI?
+ui.03: "yes GUI-R03, CLI-R12"   # Which views/screens exist and how does the user navigate between them?
+ui.04: "yes GUI-R04"   # What are the destructive UI actions and their confirmations?
+ui.05: "na: no text-input-heavy flows beyond simple filters"   # Keyboard/accessibility affordances for the main flows?
+ui.06: "yes GUI-R05, GUI-R07"   # OS integration: tray, notifications, window behavior?
+ui.07: "yes GUI-R06"   # How are launch failures (display, env) surfaced?
+ui.08: "na: single-window tool, no navigation stack"   # Deep links, navigation state, refresh semantics?
+
+# --- pack listings: screens that list/filter data
+listings.01: "yes GUI-R01, CLI-R01"   # What does the listing show by default?
+listings.02: "yes PRT-R04, GUI-R02"   # Which filters/search exist and how do they combine?
+listings.03: "yes PRT-R05"   # Default ordering and how to change it?
+listings.04: "yes CLI-R09, PRT-R09"   # Empty state of the listing?
+listings.05: "na: no pagination; live full inventory"   # Pagination or incremental loading?
+listings.06: "yes GUI-R04, CLI-R04"   # Row actions available from the listing?
+listings.07: "yes GUI-R01"   # Does the listing refresh and how?

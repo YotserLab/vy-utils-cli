@@ -1,6 +1,6 @@
 # Root spec. One sentence per item. Text containing ": " needs quotes.
 spec_version: 3
-size: S
+size: M
 vision: Ops tool that lists open sockets mapped to owning processes and kills the process bound to a port.
 users:
   admin: "ops/dev person running the tool on a host to find who owns a port and free it"
@@ -15,7 +15,7 @@ out_of_scope:
   - "unix domain sockets and raw/netlink stats"
   - "firewall rules, iptables or port opening/closing"
   - "process management beyond kill (no start/restart/nice)"
-domains: [ports, cli]
+domains: [ports, cli, gui]
 non_functional:
   NF01: "a full socket listing renders in under 500ms on a host with ~5k sockets; watch refresh reuses the same collect path"
   NF02: "all dependencies are pinned to exact versions via go.mod/go.sum and upgraded deliberately"
@@ -24,6 +24,7 @@ assumptions:
   A01: "socket inventory via gopsutil net.Connections works on Linux/macOS/Windows; sockets owned by other users show pid 0 and are printed with '-'"
   A02: "running with no arguments lists sockets (primary action), matching the vytop/vynfs precedent instead of printing help"
   A03: "-watch TUI is part of the MVP (user confirmed)"
+  A04: "the GUI reuses the vycpulimit pattern: fyne + vendored fyne.io/systray, separate vyport-gui binary, gui build tag"
 open_questions: []
 discarded_packs:
   api: "no backend API; local CLI only"
@@ -33,6 +34,9 @@ discarded_packs:
   files: "no file upload/download/generation"
   integrations: "no external APIs; reads local kernel tables only"
   lgpd: "no personal data collected or stored"
-  listings: "listing rules live in the ports domain (S size)"
+  notifications: "no alerting; output is the terminal"
+  observability: "diagnostic CLI; -vvv stderr logging is the whole story"
+  operations: "installed by cloning the repo; no production deploy"
+  payments: "free open-source CLI"
   multi-tenant: "single host, single user"
   notifications: "no email/push/SMS"

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"sort"
+	"strings"
 )
 
 // pnode is a process in the socket-owner forest (CLI-R12).
@@ -103,6 +104,13 @@ func renderNode(w io.Writer, n *pnode, prefix string, last bool, exe bool) {
 	for j, c := range n.children {
 		renderNode(w, c, next, i+j+1 == items, exe)
 	}
+}
+
+// treeString renders the forest to a string for the GUI tree view (GUI-R03).
+func treeString(socks []socket, exe bool) string {
+	var b strings.Builder
+	renderTree(socks, &b, exe)
+	return b.String()
 }
 
 // renderTree prints the forest; sockets without a PID go under a "-" root (CLI-R12, CLI-R13).

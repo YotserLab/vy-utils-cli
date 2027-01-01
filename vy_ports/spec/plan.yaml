@@ -9,11 +9,13 @@ decisions:
   D02: "single-package main layout like vynfs/vytop (why: S-size tool; internal/ packages add indirection without payoff at ~500 LOC)"
   D03: "kill resolves targets at invocation time from a fresh collect, not from the last listing (why: the table may be stale; resolution must reflect current kernel state — PRT-R06/R08)"
   D04: "confirmation reads from stdin with explicit non-tty abort (why: scripts must not hang on a hidden prompt — CLI-R05)"
+  D05: "GUI reuses the vycpulimit pattern: fyne + vendored fyne.io/systray + SNI watcher probe (why: same tray semantics already proven, including the MATE no-watcher fallback)"
 data_model:
   socket: ["proto: tcp|udp (+4/6)", "laddr: ip", "lport: 0..65535", "raddr: ip", "rport: 0..65535", "state: string", "pid: int (0 = unresolved)", "uid: int"]
   processRef: ["pid: int", "name: string", "exe: string", "username: string ('-' when unknown)"]
   tableRow: ["proto", "local: ip:port", "remote: ip:port|-", "state", "pid: int|-", "user", "process"]
   killResult: ["pid", "outcome: killed|already-gone|failed", "detail"]
+  guiState: ["filterPort: int|empty", "filterProc: string", "proto: tcp|udp|tcp4|tcp6|udp4|udp6|all", "listenOnly: bool", "viewMode: table|tree", "selectedSocket: socket|none"]
 contracts: "na: local CLI, no producers/consumers beyond stdout"
 external: []
 structure:

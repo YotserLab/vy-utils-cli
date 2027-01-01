@@ -1,0 +1,47 @@
+# Cohesive business domain. Max. 15 rules; above that, split the domain.
+domain: gui
+prefix: GUI
+summary: optional Fyne window — socket table/tree with kill confirmation and system-tray persistence
+entities:
+  guiState: [filterPort, filterProc, proto, listenOnly, viewMode, selectedSocket]
+states:
+  guiState: "table -> tree | tree -> table"
+permissions:
+  admin: [browse, filter, switch-view, kill, minimize-to-tray, quit]
+rules:
+  GUI-R01: "vyport gui opens a window titled 'vyport <version>' with a socket table (PROTO/LOCAL/REMOTE/STATE/PID/USER/PROCESS columns) refreshed every -i interval"
+  GUI-R02: a filter bar applies -port/-proc/-proto/-listen equivalents to the table in real time, using the shared filters pipeline
+  GUI-R03: a view toggle switches between table and the hierarchical tree (same forest as -tree)
+  GUI-R04: the Kill button enables only when a row with a resolvable PID is selected; it opens a confirm dialog naming the PID+port and signals through the shared kill path, reporting the outcome in a dialog
+  GUI-R05: closing the window hides to the system tray when a StatusNotifierWatcher answers the probe, and quits otherwise; the tray menu offers Show and Quit
+  GUI-R06: "a GLFW/display failure returns a friendly GUI unavailable error with exit 1, never a raw panic; a binary built without the gui tag returns a rebuild hint instead"
+  GUI-R07: the tray icon is generated in-process (PNG bytes), no external asset file
+use_cases:
+  GUI-UC01:
+    priority: P2
+    story: Admin opens the GUI, filters sockets and watches them refresh
+    rules: [GUI-R01, GUI-R02, GUI-R06]
+    acceptance:
+      - "Given the gui subcommand, when a display exists, then the window opens with the table populated"
+      - "Given the gui subcommand without a display, when launched, then a friendly error exits 1"
+  GUI-UC02:
+    priority: P2
+    story: Admin kills a process from the GUI with a confirmation gate
+    rules: [GUI-R04]
+    acceptance:
+      - "Given a selected row with a PID, when Kill is clicked and confirmed, then the pid is signalled and the outcome shown"
+  GUI-UC03:
+    priority: P2
+    story: Admin switches to the hierarchical tree inside the GUI
+    rules: [GUI-R03]
+    acceptance:
+      - "Given the Tree toggle, when clicked, then the content shows the PPID forest"
+  GUI-UC04:
+    priority: P3
+    story: Admin keeps the tool resident in the system tray
+    rules: [GUI-R05, GUI-R07]
+    acceptance:
+      - "Given a StatusNotifierWatcher, when the window closes, then it hides and the tray menu offers Show/Quit"
+edge_cases:
+  - "no display -> GUI-R06"
+  - "no watcher -> GUI-R05"

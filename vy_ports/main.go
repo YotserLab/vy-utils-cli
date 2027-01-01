@@ -83,6 +83,7 @@ func usage(errW io.Writer) {
 	fmt.Fprintf(errW, "vyport %s — list sockets by process, kill by port\n\n", version)
 	fmt.Fprintln(errW, "Usage: vyport [flags]          list sockets")
 	fmt.Fprintln(errW, "       vyport kill [-y] [-9] <port>")
+	fmt.Fprintln(errW, "       vyport gui [flags]       graphical window (needs `make gui`)")
 	fmt.Fprintln(errW, "\nFlags:")
 }
 
@@ -111,10 +112,34 @@ func runKill(args []string, in io.Reader, tty bool, w, errW io.Writer) int {
 	return code // CLI-R06
 }
 
+// runGUI parses the shared flags and launches the GUI build (GUI-R01).
+func runGUI(args []string, errW io.Writer) int {
+	var o opts
+	var showVer bool
+	fs := newFlagSet(errW, &o, &showVer)
+	fs.Usage = func() { usage(errW); fs.PrintDefaults() }
+	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
+		return 2
+	}
+	var err error
+	if o.f.ports, err = parsePorts(portCSV); err != nil { // CLI-R11
+		fmt.Fprintf(errW, "vyport: %v\n", err)
+		return 2
+	}
+	o.f.pid = int32(pidFilter)
+	return guiRun(o, errW)
+}
+
 // run dispatches the tool (CLI-R01..R11).
 func run(args []string, in io.Reader, tty bool, w, errW io.Writer) int {
 	if len(args) > 0 && args[0] == "kill" {
 		return runKill(args[1:], in, tty, w, errW)
+	}
+	if len(args) > 0 && args[0] == "gui" { // GUI-R01..R06
+		return runGUI(args[1:], errW)
 	}
 	var o opts
 	var showVer bool

@@ -9,3 +9,8 @@ T07: {title: "JSON output polish + edge coverage", story: CLI-UC04, rules: [CLI-
 T08: {title: "Hide address-less rows + tcp4/udp4 exact proto filters", rules: [PRT-R02, PRT-R04, PRT-R09], depends_on: [T02], files: [collect.go, collect_test.go], status: done}
 T09: {title: "Process label cleanup + -tree hierarchical view", rules: [PRT-R10, CLI-R12], depends_on: [T03], files: [collect.go, main.go, tree.go, main_test.go, collect_test.go], status: done}
 T10: {title: "-exe flag: executable path column in table/tree/JSON", rules: [CLI-R13, PRT-R10], depends_on: [T09], files: [collect.go, main.go, tree.go, main_test.go], status: done}
+T11: {title: "GUI infra: fyne dep, vendored systray, gui/!gui stubs, 'vyport gui' subcommand", decisions: [D05], files: [go.mod, gui_fyne.go, gui_stub.go, main.go, third_party/systray], status: done}
+T12: {title: "GUI table + filter bar + refresh ticker", story: GUI-UC01, rules: [GUI-R01, GUI-R02, GUI-R06], depends_on: [T11], files: [gui_fyne.go, gui_test.go], status: done}
+T13: {title: "GUI kill: row selection, confirm dialog, outcome", story: GUI-UC02, rules: [GUI-R04], depends_on: [T12, T04], files: [gui_fyne.go], status: done}
+T14: {title: "GUI tree view toggle (shared forest render)", story: GUI-UC03, rules: [GUI-R03], depends_on: [T12, T09], files: [gui_fyne.go, tree.go], status: done}
+T15: {title: "Tray icon, watcher probe, close-to-tray", story: GUI-UC04, rules: [GUI-R05, GUI-R07], depends_on: [T11], files: [gui_fyne.go, gui_test.go], status: done}
