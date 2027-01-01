@@ -1,0 +1,18 @@
+# Root spec. One sentence per item. Text containing ": " needs quotes.
+spec_version: 3           # spec format version; the gate applies the matching rules
+size: S              # S (up to 2 domains) | M (up to 6) | L (no limit)
+vision: sysadmins get health visibility of NFS mounts — mountstats parsing, per-op RPC stats and a live probe
+users:                      # role: short description
+  admin: inspects NFS mounts on a Linux host; may reach the server via ssh
+scope: [mountstats parsing, per-mount report, live stat probe, watch TUI, optional ssh server report]
+out_of_scope: [mounting/unmounting, NFSv3 vs v4 semantic checks, windows/macos support, alerting]
+domains: [mountstats, cli]
+non_functional:             # NF01: measurable requirement (performance, availability...)
+  NF01: report runs read-only against /proc/self/mountstats plus a stat probe; no root required
+constraints: "na: Linux-only tool by design (procfs)"
+assumptions:              # A01: what you assumed without confirming with the user
+  A01: watch mode dashboards the first NFS mount only
+  A02: server ssh defaults to root@<server> with BatchMode (key auth, no prompts)
+  A03: probe status flags SLOW above 200ms average
+open_questions: []          # questions still open; must be empty to pass
+discarded_packs: {}         # pack: reason (>= 5 characters) - packs that do not apply

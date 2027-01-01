@@ -1,0 +1,8 @@
+# Small vertical slices. Each task cites rules and/or decisions; story groups it (P1 = MVP).
+# Baseline tasks document what already exists (status: done); T05/T06 are gaps.
+T01: {title: "mountstats parser", story: MS-UC01, rules: [MS-R01, MS-R02, MS-R03, MS-R04, MS-R05, MS-R06, MS-R07, MS-R08], status: done, files: [main.go]}
+T02: {title: "per-mount report + probe", story: CLI-UC01, rules: [CLI-R01, CLI-R02, CLI-R03, CLI-R04, CLI-R08], depends_on: [T01], status: done, files: [main.go]}
+T03: {title: "ssh server report", story: CLI-UC02, rules: [CLI-R05, CLI-R06], decisions: [D02], depends_on: [T01], status: done, files: [main.go]}
+T04: {title: "watch TUI dashboard", story: CLI-UC03, rules: [CLI-R07, CLI-R09, CLI-R10], decisions: [D01], depends_on: [T01], status: done, files: [dashboard.go]}
+T05: {title: "Coverage gap: parseMountstats on fixture data, report/probe paths, exit codes", story: CLI-UC04, status: done, rules: [MS-R01, MS-R02, MS-R03, MS-R04, MS-R05, MS-R06, MS-R07, MS-R08, CLI-R01, CLI-R02, CLI-R03, CLI-R04, CLI-R08], depends_on: [T02], files: [main_test.go]}
+T06: {title: "Bugfix gap: dashboard panics on empty mount list (ms[0]); probe pings empty host", status: done, rules: [CLI-R07, CLI-R04], depends_on: [T04], files: [dashboard.go, main.go]}

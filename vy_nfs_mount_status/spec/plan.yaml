@@ -1,0 +1,25 @@
+# Technical plan: how the spec will be built. Business rules stay in domains/.
+stack:
+  language: "Go (module vynfs), stdlib only — no external deps"
+  layout: "main.go (parse+report+probe), dashboard.go (ANSI TUI loop)"
+decisions:
+  D01: "TUI is hand-rolled ANSI + stty cbreak instead of a TUI lib to keep zero dependencies"
+  D02: "server health goes through ssh BatchMode rather than an agent or HTTP exporter"
+data_model:
+  mount: [dev, mnt, server, export, opts, xprt, events, perOp]
+  probeResult: [avg, best, worst, status]
+contracts:
+  ssh-server-report:
+    kind: "job"
+    producer: "cli"
+    consumers: "external NFS server (root@host via ssh)"
+    idempotency: "read-only remote commands; re-running is harmless"
+    on_failure: "ssh error prints a failure line; local report is unaffected"
+    rules: "CLI-R05, CLI-R06, CLI-R10, A02"
+external: ["external NFS server (root@host via ssh)"]
+structure:
+  - "main.go (flags, parseMountstats, report, probe, serverReport)"
+  - "dashboard.go (raw-mode loop, render, spark/bar helpers)"
+error_handling:
+  cli: "exit 1 when no mounts; flag misuse exits 2; per-mount/ssh failures print and continue"
+  parser: "malformed rows skipped; unreadable mountstats yields empty list"
