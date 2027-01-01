@@ -1,0 +1,48 @@
+domain: subtitle
+prefix: SUB
+summary: "Parsing WebVTT into cues and encoding cues into each supported output format."
+entities:
+  Cue: [id, start, end, settings, lines]
+states: "na: cues are immutable values, no lifecycle"
+permissions:
+  operator: [parse, encode]
+rules:
+  SUB-R01: "Input must begin with a WEBVTT signature line after BOM/CRLF normalization, otherwise ErrNotWebVTT is returned"
+  SUB-R02: "NOTE, STYLE and REGION blocks and any block without a '-->' timing line are skipped silently"
+  SUB-R03: "The cue ID is all lines before the timing line; settings are the text after the end timestamp"
+  SUB-R04: "Timestamps accept MM:SS.mmm or HH:MM:SS.mmm; anything else is a parse error"
+  SUB-R05: "Plain-text output strips WebVTT inline tags and decodes HTML entities"
+  SUB-R06: "Canonical formats are srt, txt, ass, sbv, ttml, vtt, json, csv; aliases map ssa->ass, subrip->srt, dfxp->ttml, webvtt->vtt, text/plain->txt"
+  SUB-R07: "The txt encoder drops empty lines and dedupes consecutive identical lines"
+  SUB-R08: "Timestamp rendering is per-format: SRT/TTML/JSON use comma or dot millis, ASS uses centiseconds, SBV uses unpadded hours"
+  SUB-R09: "Encoding an unknown format fails listing the supported formats"
+  SUB-R10: "VTT round-trip preserves cue ID, settings and raw lines verbatim"
+use_cases:
+  SUB-UC01:
+    priority: P1
+    story: "Operator converts a .vtt file into .srt"
+    rules: [SUB-R01, SUB-R05, SUB-R08]
+    acceptance:
+      - "Given a valid WEBVTT file with 3 cues, when encoded to srt, then numbered cues with HH:MM:SS,mmm timings and tag-free lines are produced"
+  SUB-UC02:
+    priority: P2
+    story: "Operator converts to a machine-readable format"
+    rules: [SUB-R06, SUB-R08]
+    acceptance:
+      - "Given cues with mixed tags/entities, when encoded to json or csv, then text fields are plain and timings are HH:MM:SS.mmm plus start_ms/end_ms"
+  SUB-UC03:
+    priority: P1
+    story: "Operator feeds a VTT containing metadata and comment blocks"
+    rules: [SUB-R02, SUB-R03]
+    acceptance:
+      - "Given NOTE/STYLE/REGION and header lines, when parsed, then only timed cue blocks produce Cue values"
+  SUB-UC04:
+    priority: P3
+    story: "Operator runs the file through the vtt encoder"
+    rules: [SUB-R10]
+    acceptance:
+      - "Given parsed cues with IDs and settings, when encoded to vtt, then IDs, settings and lines reappear verbatim"
+edge_cases:
+  - "file without WEBVTT header -> SUB-R01"
+  - "cue block with no timing -> SUB-R02"
+  - "consecutive duplicate caption lines -> SUB-R07"

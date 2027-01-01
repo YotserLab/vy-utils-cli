@@ -1,0 +1,38 @@
+# Root spec. One sentence per item. Text containing ": " needs quotes.
+spec_version: 3
+size: S
+vision: "vyvtt converts WebVTT subtitle files to other formats (srt, txt, ass, sbv, ttml, vtt, json, csv) for scripting and media tooling."
+users:
+  operator: "developer or media user converting subtitle files in a terminal or pipeline"
+scope:
+  - "parse WebVTT files (files, globs or stdin) into cues"
+  - "encode cues into srt, txt, ass, sbv, ttml, vtt, json and csv"
+  - "multi-input and multi-format output with glob expansion and derived file names"
+out_of_scope:
+  - "parsing formats other than WebVTT (srt, ass etc. are output-only)"
+  - "editing, shifting or merging cues; no subtitle synchronization"
+  - "GUI, network, or library API (CLI only)"
+domains: [subtitle, cli]
+non_functional:
+  NF01: "single static Go binary; no external dependencies beyond the stdlib"
+constraints:
+  stack: "Go module vyvtt; internal/subtitle holds parsing/encoding"
+assumptions:
+  A01: "output overwrites existing files silently (0644); no confirmation asked"
+  A02: "cue ordering from the file is preserved verbatim (no re-sorting or overlap fixes)"
+open_questions: []
+discarded_packs:
+  api: "CLI only, no network API"
+  audit: "stateless converter; nothing to audit"
+  auth: "no accounts"
+  data: "no persistence beyond writing output files"
+  files: "file conversion IS the whole app; covered by the domains"
+  integrations: "no external services"
+  lgpd: "subtitle text is not handled as personal data"
+  listings: "no listing/search screens"
+  multi-tenant: "single-user tool"
+  notifications: "no notifications"
+  observability: "verbosity flags are enough"
+  operations: "user-installed binary, no ops"
+  payments: "free tool"
+  ui: "no user interface beyond the CLI"

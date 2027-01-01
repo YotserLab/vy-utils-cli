@@ -1,0 +1,29 @@
+# Technical plan: how the spec will be built. Business rules stay in domains/.
+stack:
+  language: "Go (module vyvtt), stdlib only"
+  layout: "main.go CLI surface; internal/subtitle = parser + per-format encoders"
+decisions:
+  D01: "Encoders are a map[string]encoder keyed by canonical name, with an alias table — adding a format is one entry plus one function"
+  D02: "I/O lives in main.go so internal/subtitle stays pure and fully testable"
+data_model:
+  Cue:
+    fields: ["id: string", "start: time.Duration", "end: time.Duration", "settings: string", "lines: []string"]
+  ConversionJob:
+    fields: ["inputs: []string", "formats: []string", "out: string", "to_stdout: bool"]
+contracts:
+  stdin-stdout: "input '-' reads stdin; -stdout writes one format to stdout -> CLI-R03, CLI-R04, CLI-R06"
+  filesystem:
+    kind: "job"
+    producer: "cli"
+    consumers: "external media tools"
+    idempotency: "re-running rewrites the same output files"
+    on_failure: "per-input failure logged; batch continues, exit 1"
+    rules: "CLI-R05, CLI-R06"
+external: ["external media tools"]
+structure:
+  - "main.go (flags, input expansion, emit)"
+  - "internal/subtitle/subtitle.go (parser)"
+  - "internal/subtitle/encode.go (format registry + encoders)"
+error_handling:
+  cli: "'vyvtt: <err>' on stderr; exit 1 operational, 2 flag misuse, 0 ok"
+  parser: "ErrNotWebVTT for bad input; malformed timing surfaces the offending line"

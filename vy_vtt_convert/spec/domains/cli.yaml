@@ -1,0 +1,47 @@
+domain: cli
+prefix: CLI
+summary: "Command-line surface: format resolution, input expansion, output naming, exit codes."
+entities:
+  ConversionJob: [inputs, formats, out, to_stdout]
+states:
+  ConversionJob: "parsed -> converted | failed(partial)"
+permissions:
+  operator: [run]
+rules:
+  CLI-R01: "No arguments prints the version header plus usage and exits 0; -version prints the version line; -formats lists formats and aliases"
+  CLI-R02: "Without -to, the format is inferred from the -o extension, falling back to srt; an unknown extension is an error suggesting -to; 'all' expands to every format"
+  CLI-R03: "-stdout requires exactly one output format"
+  CLI-R04: "With no input arguments the tool reads stdin ('-'); glob patterns not matching literal files are expanded sorted, and a pattern with zero matches is an error"
+  CLI-R05: "A failing input does not abort the batch; remaining inputs are processed and the exit code is 1 with a failure count"
+  CLI-R06: "A single result with -o writes that exact file; multiple results write <dir>/<basename>.<format-ext> (creating -o as a directory); stdin input without -stdout or -o file is an error"
+  CLI-R07: "-v/-vv/-vvv stack to verbosity levels and gate logf output on stderr"
+  CLI-R08: "Flag parse errors exit 2; -h exits 0; operational errors print 'vyvtt: <err>' on stderr"
+use_cases:
+  CLI-UC01:
+    priority: P1
+    story: "Operator converts one file with default settings"
+    rules: [CLI-R02, CLI-R06]
+    acceptance:
+      - "Given subs.vtt, when `vyvtt subs.vtt`, then subs.srt is written next to the input"
+  CLI-UC02:
+    priority: P2
+    story: "Operator converts a batch to several formats"
+    rules: [CLI-R04, CLI-R05, CLI-R06]
+    acceptance:
+      - "Given *.vtt matching 3 files and -to srt,txt -o out/, when run, then 6 outputs are written; if one input fails, the others still convert and exit is 1"
+  CLI-UC03:
+    priority: P2
+    story: "Operator pipes a subtitle through stdin"
+    rules: [CLI-R04, CLI-R03, CLI-R06]
+    acceptance:
+      - "Given `cat a.vtt | vyvtt -to json -stdout`, when run, then JSON lands on stdout; when -stdout has two formats, then an error is returned"
+  CLI-UC04:
+    priority: P3
+    story: "Operator explores the tool"
+    rules: [CLI-R01, CLI-R08]
+    acceptance:
+      - "Given no args, when run, then header+usage exit 0; given a bad flag, then exit 2"
+edge_cases:
+  - "glob matching nothing -> CLI-R04"
+  - "-o with unknown extension and no -to -> CLI-R02"
+  - "stdin without output destination -> CLI-R06"
