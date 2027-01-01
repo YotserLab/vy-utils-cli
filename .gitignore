@@ -3,3 +3,4 @@ bin/
 # Env / secrets
 .env
 .env.*
+dist/
