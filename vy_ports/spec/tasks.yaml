@@ -8,3 +8,4 @@ T06: {title: "-watch TUI: table refresh, sort/search keys, k kill overlay", stor
 T07: {title: "JSON output polish + edge coverage", story: CLI-UC04, rules: [CLI-R03], depends_on: [T03], files: [main.go, main_test.go], status: done}
 T08: {title: "Hide address-less rows + tcp4/udp4 exact proto filters", rules: [PRT-R02, PRT-R04, PRT-R09], depends_on: [T02], files: [collect.go, collect_test.go], status: done}
 T09: {title: "Process label cleanup + -tree hierarchical view", rules: [PRT-R10, CLI-R12], depends_on: [T03], files: [collect.go, main.go, tree.go, main_test.go, collect_test.go], status: done}
+T10: {title: "-exe flag: executable path column in table/tree/JSON", rules: [CLI-R13, PRT-R10], depends_on: [T09], files: [collect.go, main.go, tree.go, main_test.go], status: done}

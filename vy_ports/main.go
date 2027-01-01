@@ -21,6 +21,7 @@ type opts struct {
 	sortKey string
 	json    bool
 	tree    bool
+	exe     bool
 	watch   bool
 	inter   time.Duration
 	verbose int
@@ -66,6 +67,7 @@ func newFlagSet(errW io.Writer, o *opts, version *bool) *flag.FlagSet {
 	fs.StringVar(&o.sortKey, "sort", "port", "sort key: port|pid|proto|proc|state")
 	fs.BoolVar(&o.json, "json", false, "JSON output")
 	fs.BoolVar(&o.tree, "tree", false, "hierarchical process tree")
+	fs.BoolVar(&o.exe, "exe", false, "show executable path instead of process name")
 	fs.BoolVar(&o.watch, "watch", false, "live TUI dashboard")
 	fs.DurationVar(&o.inter, "i", time.Second, "watch refresh interval")
 	fs.IntVar(&o.verbose, "v", 0, "verbosity level (-v, -vv, -vvv)")
@@ -159,11 +161,11 @@ func run(args []string, in io.Reader, tty bool, w, errW io.Writer) int {
 		fmt.Fprintln(errW, "no matching sockets")
 		return 1
 	}
-	if o.tree { // CLI-R12
-		renderTree(socks, w)
+	if o.tree { // CLI-R12, CLI-R13
+		renderTree(socks, w, o.exe)
 		return 0
 	}
-	renderTable(socks, w) // CLI-R01
+	renderTable(socks, w, o.exe) // CLI-R01, CLI-R13
 	return 0
 }
 
@@ -175,8 +177,16 @@ func addr(ip string, port uint32) string {
 	return fmt.Sprintf("%s:%d", ip, port)
 }
 
-// renderTable prints the socket table (CLI-R01, CLI-R02).
-func renderTable(socks []socket, w io.Writer) {
+// procCol picks the label column: friendly name, or exe path with -exe (CLI-R13).
+func procCol(s socket, exe bool) string {
+	if exe && s.Exe != "" && s.Exe != "-" {
+		return s.Exe
+	}
+	return s.Proc
+}
+
+// renderTable prints the socket table (CLI-R01, CLI-R02, CLI-R13).
+func renderTable(socks []socket, w io.Writer, exe bool) {
 	fmt.Fprintf(w, "vyport %s — %d socket(s)\n\n", version, len(socks))
 	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
 	fmt.Fprintln(tw, "PROTO\tLOCAL\tREMOTE\tSTATE\tPID\tUSER\tPROCESS")
@@ -187,7 +197,7 @@ func renderTable(socks []socket, w io.Writer) {
 		}
 		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n",
 			s.Proto, addr(s.LAddr, s.LPort), addr(s.RAddr, s.RPort),
-			s.State, pid, s.User, s.Proc)
+			s.State, pid, s.User, procCol(s, exe))
 	}
 	tw.Flush()
 }

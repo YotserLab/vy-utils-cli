@@ -14,7 +14,7 @@
 - `PRT-R01` the inventory collects TCP and UDP sockets over IPv4/IPv6 in every state via gopsutil net.Connections, each with local/remote address, port, state, PID and UID
 - `PRT-R02` sockets whose PID cannot be resolved (pid 0, owned by another user) still appear with process fields shown as "-"
 - `PRT-R09` rows with no address data at all (empty local and remote) are omitted from the inventory
-- `PRT-R10` the process label is the comm name; when comm is a thread name ("MainThread" or "*-MainThread") it falls back to the exe basename, then to cmdline[0] basename, then "-"; PPID is enriched for tree rendering
+- `PRT-R10` the process label is the comm name; when comm is a thread name ("MainThread" or "*-MainThread") it falls back to the exe basename, then to cmdline[0] basename, then "-"; PPID and exe path are enriched for tree/-exe rendering
 - `PRT-R03` process enrichment adds name and username per PID via gopsutil process; a dead or unreadable process degrades to "-" without failing the listing
 - `PRT-R04` filters combine with AND: -port (comma list), -pid, -proc (case-insensitive substring on process name), -proto tcp|udp|tcp4|tcp6|udp4|udp6|all (default all), -listen (LISTEN state only)
 - `PRT-R05` sort applies after filtering; -sort accepts port|pid|proto|proc|state, default ascending numeric port then pid
@@ -30,6 +30,7 @@
   - Given rows with empty local+remote address, when listed, then they are omitted
   - Given -proto tcp4, when listed, then only tcp4 rows appear
   - Given comm 'node-MainThread' and exe 'node', when listed, then PROCESS shows 'node'
+  - Given -exe, when listed, then the column shows the executable absolute path
 - `PRT-UC02` [P1] Admin frees a port by killing every process bound to it (PRT-R06, PRT-R07, PRT-R08)
   - Given port 8080 has two LISTEN pids, when kill runs, then both are signalled
   - Given -signal KILL, when kill runs, then SIGKILL is sent instead of SIGTERM
@@ -50,13 +51,15 @@
 - `CLI-R10` pressing k in watch mode resolves and signals the selected socket's PID through the same kill flow, asking a Y/N overlay; Esc or N cancels
 - `CLI-R11` -port values and the kill <port> argument must be integers in 1..65535 (comma list allowed for -port); anything else exits 2 with a usage error
 - `CLI-R12` -tree prints the process forest instead of the table: one 'pid name' line per owning process with its socket rows indented below, children nested under parents via PPID walk, unresolvable PIDs under a '-' root
+- `CLI-R13` -exe replaces the process label by the executable absolute path in table, tree and JSON output; unresolved paths print "-"
 
 **Stories:**
-- `CLI-UC01` [P1] Admin runs the tool and reads the socket table (CLI-R01, CLI-R02, CLI-R08, CLI-R09, CLI-R11, CLI-R12)
+- `CLI-UC01` [P1] Admin runs the tool and reads the socket table (CLI-R01, CLI-R02, CLI-R08, CLI-R09, CLI-R11, CLI-R12, CLI-R13)
   - Given sockets exist, when the tool runs, then a PROTO/LOCAL/REMOTE/STATE/PID/USER/PROCESS table prints
   - Given -port abc, when parsed, then exit code is 2 with a usage error
   - Given -version, when parsed, then the semver prints and exit is 0
   - Given -tree, when a pid has a parent also owning sockets, then it renders nested under the parent
+  - Given -exe, when listed, then the column shows the executable absolute path
 - `CLI-UC02` [P1] Admin kills the process bound to a port without accidental kills (CLI-R04, CLI-R05, CLI-R06)
   - Given a LISTEN pid on :8080, when 'kill 8080' runs on a tty, then a [y/N] prompt gates the signal
   - Given -y, when kill runs, then no prompt appears and the result lines print
@@ -105,6 +108,7 @@
 - [x] `T07` JSON output polish + edge coverage (CLI-UC04, P3) after T03
 - [x] `T08` Hide address-less rows + tcp4/udp4 exact proto filters (setup, -) after T02
 - [x] `T09` Process label cleanup + -tree hierarchical view (setup, -) after T03
+- [x] `T10` -exe flag: executable path column in table/tree/JSON (setup, -) after T09
 
 ---
 Gate status: OK

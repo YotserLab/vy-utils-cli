@@ -78,14 +78,18 @@ func sockLine(s socket) string {
 }
 
 // renderNode prints a process and its subtree (CLI-R12).
-func renderNode(w io.Writer, n *pnode, prefix string, last bool) {
+func renderNode(w io.Writer, n *pnode, prefix string, last bool, exe bool) {
 	branch := "├── "
 	next := prefix + "│   "
 	if last {
 		branch = "└── "
 		next = prefix + "    "
 	}
-	fmt.Fprintf(w, "%s%s%d %s\n", prefix, branch, n.pid, n.name)
+	label := n.name
+	if exe && len(n.socks) > 0 && n.socks[0].Exe != "-" { // CLI-R13
+		label = n.socks[0].Exe
+	}
+	fmt.Fprintf(w, "%s%s%d %s\n", prefix, branch, n.pid, label)
 	items := len(n.socks) + len(n.children)
 	i := 0
 	for _, s := range n.socks {
@@ -97,16 +101,16 @@ func renderNode(w io.Writer, n *pnode, prefix string, last bool) {
 		fmt.Fprintf(w, "%s%s%s\n", next, b, sockLine(s))
 	}
 	for j, c := range n.children {
-		renderNode(w, c, next, i+j+1 == items)
+		renderNode(w, c, next, i+j+1 == items, exe)
 	}
 }
 
-// renderTree prints the forest; sockets without a PID go under a "-" root (CLI-R12).
-func renderTree(socks []socket, w io.Writer) {
+// renderTree prints the forest; sockets without a PID go under a "-" root (CLI-R12, CLI-R13).
+func renderTree(socks []socket, w io.Writer, exe bool) {
 	fmt.Fprintf(w, "vyport %s — %d socket(s)\n\n", version, len(socks))
 	roots := buildForest(socks)
 	for i, n := range roots {
-		renderNode(w, n, "", i == len(roots)-1)
+		renderNode(w, n, "", i == len(roots)-1, exe)
 	}
 	var orphans []socket
 	for _, s := range socks {

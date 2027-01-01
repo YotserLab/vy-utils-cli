@@ -21,16 +21,19 @@ rules:
   CLI-R10: pressing k in watch mode resolves and signals the selected socket's PID through the same kill flow, asking a Y/N overlay; Esc or N cancels
   CLI-R11: -port values and the kill <port> argument must be integers in 1..65535 (comma list allowed for -port); anything else exits 2 with a usage error
   CLI-R12: "-tree prints the process forest instead of the table: one 'pid name' line per owning process with its socket rows indented below, children nested under parents via PPID walk, unresolvable PIDs under a '-' root"
+  CLI-R13: -exe replaces the process label by the executable absolute path in table, tree and JSON output; unresolved paths print "-"
+
 use_cases:
   CLI-UC01:
     priority: P1
     story: Admin runs the tool and reads the socket table
-    rules: [CLI-R01, CLI-R02, CLI-R08, CLI-R09, CLI-R11, CLI-R12]
+    rules: [CLI-R01, CLI-R02, CLI-R08, CLI-R09, CLI-R11, CLI-R12, CLI-R13]
     acceptance:
       - "Given sockets exist, when the tool runs, then a PROTO/LOCAL/REMOTE/STATE/PID/USER/PROCESS table prints"
       - "Given -port abc, when parsed, then exit code is 2 with a usage error"
       - "Given -version, when parsed, then the semver prints and exit is 0"
       - "Given -tree, when a pid has a parent also owning sockets, then it renders nested under the parent"
+      - "Given -exe, when listed, then the column shows the executable absolute path"
   CLI-UC02:
     priority: P1
     story: Admin kills the process bound to a port without accidental kills

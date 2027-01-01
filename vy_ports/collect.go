@@ -24,6 +24,7 @@ type socket struct {
 	Proc  string `json:"proc"`
 	User  string `json:"user"`
 	PPid  int32  `json:"ppid"`
+	Exe   string `json:"exe"`
 }
 
 // filters combine with AND over the inventory (PRT-R04).
@@ -146,11 +147,15 @@ func collect() ([]socket, error) {
 		}
 		if s.PID > 0 { // PRT-R02, PRT-R03, PRT-R10
 			s.Proc = friendlyName(s.PID)
+			s.Exe = "-"
 			if u, err := procUser(s.PID); err == nil {
 				s.User = u
 			}
 			if pp, err := procPpid(s.PID); err == nil {
 				s.PPid = pp
+			}
+			if e, err := procExe(s.PID); err == nil && e != "" {
+				s.Exe = e
 			}
 		}
 		socks = append(socks, s)

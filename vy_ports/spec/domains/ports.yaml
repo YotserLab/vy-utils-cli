@@ -12,7 +12,7 @@ rules:
   PRT-R01: the inventory collects TCP and UDP sockets over IPv4/IPv6 in every state via gopsutil net.Connections, each with local/remote address, port, state, PID and UID
   PRT-R02: sockets whose PID cannot be resolved (pid 0, owned by another user) still appear with process fields shown as "-"
   PRT-R09: rows with no address data at all (empty local and remote) are omitted from the inventory
-  PRT-R10: the process label is the comm name; when comm is a thread name ("MainThread" or "*-MainThread") it falls back to the exe basename, then to cmdline[0] basename, then "-"; PPID is enriched for tree rendering
+  PRT-R10: the process label is the comm name; when comm is a thread name ("MainThread" or "*-MainThread") it falls back to the exe basename, then to cmdline[0] basename, then "-"; PPID and exe path are enriched for tree/-exe rendering
   PRT-R03: process enrichment adds name and username per PID via gopsutil process; a dead or unreadable process degrades to "-" without failing the listing
   PRT-R04: "filters combine with AND: -port (comma list), -pid, -proc (case-insensitive substring on process name), -proto tcp|udp|tcp4|tcp6|udp4|udp6|all (default all), -listen (LISTEN state only)"
   PRT-R05: sort applies after filtering; -sort accepts port|pid|proto|proc|state, default ascending numeric port then pid
@@ -31,6 +31,7 @@ use_cases:
       - "Given rows with empty local+remote address, when listed, then they are omitted"
       - "Given -proto tcp4, when listed, then only tcp4 rows appear"
       - "Given comm 'node-MainThread' and exe 'node', when listed, then PROCESS shows 'node'"
+      - "Given -exe, when listed, then the column shows the executable absolute path"
   PRT-UC02:
     priority: P1
     story: Admin frees a port by killing every process bound to it

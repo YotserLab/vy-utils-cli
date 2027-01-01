@@ -104,3 +104,22 @@ func TestRunTree(t *testing.T) { // CLI-R12, PRT-R10
 		}
 	}
 }
+
+func TestRunExeFlag(t *testing.T) { // CLI-R13
+	stubCollect(t, fakeStats(), nil)
+	var w, e bytes.Buffer
+	if code := run([]string{"-exe", "-port", "8080"}, nil, false, &w, &e); code != 0 {
+		t.Fatalf("exit=%d", code)
+	}
+	if !strings.Contains(w.String(), "/usr/sbin/nginx") {
+		t.Fatalf("exe path missing:\n%s", w.String())
+	}
+	// JSON also carries the path
+	w.Reset()
+	if code := run([]string{"-json", "-port", "8080"}, nil, false, &w, &e); code != 0 {
+		t.Fatalf("exit=%d", code)
+	}
+	if !strings.Contains(w.String(), `"exe": "/usr/sbin/nginx"`) {
+		t.Fatalf("json missing exe:\n%s", w.String())
+	}
+}
