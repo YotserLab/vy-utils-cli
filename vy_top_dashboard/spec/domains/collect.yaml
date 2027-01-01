@@ -1,0 +1,55 @@
+# Cohesive business domain. Max. 15 rules; above that, split the domain.
+# Rules: 1 line, <= 500 characters, testable, 1 fact per rule, no repeating another rule.
+domain: collect
+prefix: COL
+summary: gathering one metrics snapshot per tick from gopsutil, tolerant to per-metric errors
+entities:                   # Entity: [fields]
+  snapshot: [host, uptime, load, ntasks, cpus, memPct, memUsed, swapPct, swapUsed, disks, rxBps, txBps, topMem, procs, collected]
+  diskInfo: [dev, pct, used, total]
+  procInfo: [pid, user, cpu, mem, rss, swap, cmd]
+  memItem: [name, rss, swap]
+  collector: [prevRx, prevTx, prevT, procs]
+states: "na: snapshots are immutable frames; only the collector sampling state mutates"
+permissions:                # actor (from spec.users): [actions]  or  "na: reason"
+  operator: [read, terminate]
+rules:
+  COL-R01: each gopsutil call's error is tolerated independently so a partial snapshot still renders
+  COL-R02: cpu.Percent is primed once at startup so the first frame shows deltas, not since-boot values
+  COL-R03: net rates are delta of BytesRecv/BytesSent over elapsed time against the previous tick; first counter set is used
+  COL-R04: process objects are kept alive between ticks in the collector so CPUPercent returns a per-tick delta; stale PIDs are dropped each frame
+  COL-R05: usernames are stripped of any domain prefix (text after last \ or /); empty usernames render as "?"
+  COL-R06: command lines come from CmdlineSlice joined with spaces; empty slice falls back to process Name; "?" when both fail
+  COL-R07: cmd text is sanitized (control chars to spaces) and truncated to 200 runes before display
+  COL-R08: topMem aggregates RSS and swap per command key (first 40 runes) and returns at most n entries sorted by RSS descending
+  COL-R09: ntasks counts live PIDs from process.Pids per frame
+  COL-R10: disk rows come from physical partitions only (Partitions(false)); usage errors skip the mount; device names truncated to 6 runes
+  COL-R11: sort orders procs by cpu/mem/pid ascending then reverses when reverse flag is set; unknown key falls back to cpu; sort is stable
+  COL-R12: search filter matches lowercase substring of cmd OR substring of the decimal pid; empty search returns all
+use_cases:                  # user stories; P1 = MVP, each one testable on its own
+  COL-UC01:
+    priority: P1            # P1 | P2 | P3
+    story: Operator sees host, uptime, load, task count, per-core CPU, mem/swap, disks and net rates every tick
+    rules: [COL-R01, COL-R02, COL-R03, COL-R09, COL-R10]
+    acceptance:             # "Given <state>, when <action>, then <result>"
+      - "Given a running collector, when a tick fires, then a snapshot with all metric families is produced"
+      - "Given one metric source fails, when collect runs, then that field is zero-valued and the rest still render"
+  COL-UC02:
+    priority: P1
+    story: Operator sees a process table with pid, user, cpu%, mem%, rss and command
+    rules: [COL-R04, COL-R05, COL-R06, COL-R07]
+    acceptance:
+      - "Given running processes, when collect runs, then each row has pid/user/cpu/mem/rss/cmd populated or fallback values"
+  COL-UC03:
+    priority: P2
+    story: Operator sees top-5 commands by aggregated RSS with optional swap
+    rules: [COL-R08]
+    acceptance:
+      - "Given processes sharing a command key, when topMemByCmd runs, then their RSS sums under one row sorted desc and capped at 5"
+  COL-UC04:
+    priority: P1
+    story: Operator sorts and filters the process table
+    rules: [COL-R11, COL-R12]
+    acceptance:
+      - "Given a sort key cpu|mem|pid and reverse flag, when sortProcs runs, then rows order accordingly and unknown keys sort by cpu"
+      - "Given a search string, when filteredProcs runs, then only rows matching cmd substring or pid substring remain"
+edge_cases: []              # "situation -> COL-R01" (each one points to a rule)

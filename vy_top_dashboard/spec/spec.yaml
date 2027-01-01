@@ -1,0 +1,17 @@
+# Root spec. One sentence per item. Text containing ": " needs quotes.
+spec_version: 3           # spec format version; the gate applies the matching rules
+size: S              # S (up to 2 domains) | M (up to 6) | L (no limit)
+vision: terminal users get an htop-like live system monitor (CPU/mem/disk/net/processes) in a single binary
+users:                      # role: short description
+  operator: monitors a host interactively, sorts/searches and kills processes
+scope: [live metrics, process table, sort/search/kill, htop-style TUI]
+out_of_scope: [remote hosts, alerting, historical graphs, config files, mouse input]
+domains: [collect, tui]
+non_functional:             # NF01: measurable requirement (performance, availability...)
+  NF01: one refresh per interval with a single gopsutil pass per metric; partial failures still render a frame
+constraints: "na: single-binary TUI tool, no infra"
+assumptions:              # A01: what you assumed without confirming with the user
+  A01: first network interface counters are used for RX/TX rates
+  A02: Enter sends SIGTERM-like termination (gopsutil Terminate) with no confirmation
+open_questions: []          # questions still open; must be empty to pass
+discarded_packs: {}         # pack: reason (>= 5 characters) - packs that do not apply

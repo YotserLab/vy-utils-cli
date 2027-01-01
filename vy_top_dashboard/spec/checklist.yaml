@@ -1,0 +1,23 @@
+# Answers: "yes ID[, ID]" (cite rule ORD-R01, NF01, A01 or D01) | "na: reason" | "?" (pending)
+
+# --- pack base: always (every app)
+base.01: "yes TUI-R05, TUI-R06, TUI-R07, TUI-R08"   # Who are the actors/roles and what can each one do?
+base.02: "yes COL-R01, TUI-R01, TUI-R11"   # What is the main end-to-end flow (happy path)?
+base.03: "yes TUI-R07"   # Which entities have a lifecycle and which transitions are forbidden?
+base.04: "yes COL-R11, COL-R12, TUI-R11"   # Which data is required, unique or validated (format, limits)?
+base.05: "yes COL-R01, TUI-R12"   # What happens on failures (validation, network, external service) and what does the user see?
+base.06: "yes TUI-R08, A02"   # Are there destructive operations? Soft or hard delete, and is there a confirmation?
+base.07: "yes COL-R03, COL-R08, TUI-R03"   # Are there calculations or sensitive values (money, dates, rounding, currency)?
+base.08: "yes COL-R02"   # How does the first access / empty state behave?
+base.09: "yes TUI-R11"   # How is the app configured and deployed (variables, secrets, environments)?
+base.10: "yes TUI-R01, TUI-R05, COL-R01"   # What is the MVP definition of done (what must work to ship)?
+
+# --- pack security: always (every app)
+security.01: "yes COL-R11, TUI-R11"   # Is every external input validated on the server (type, size, format)?
+security.02: "yes TUI-R08"   # Is authorization checked per resource/action in the backend, not just hidden in the UI?
+security.03: "na: no secrets or credentials exist"   # Are secrets and keys kept out of the code and the repository?
+security.04: "yes COL-R07"   # Protection against injection (SQL/command) and XSS in rendered output?
+security.05: "na: no HTTP, cookies or CSRF surface"   # CSRF/CORS/cookies (HttpOnly, Secure, SameSite) defined for the session mechanism used?
+security.06: "na: local TUI; kill is interactive and single-shot"   # Rate limit or abuse protection on sensitive endpoints?
+security.07: "na: only error strings reach stderr, no sensitive data"   # Is sensitive data masked in logs and error responses?
+security.08: "na: deps pinned via go.sum; single-maintainer tool"   # Are dependencies pinned and is there a plan to patch vulnerabilities?

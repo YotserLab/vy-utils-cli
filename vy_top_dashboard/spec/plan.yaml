@@ -1,0 +1,39 @@
+# Technical plan: how the spec will be built. Business rules stay in domains/.
+stack:
+  language: "Go (module vytop); tcell v2 for the screen, gopsutil v4 for metrics"
+  layout: "single package main: collect.go (sampling), render.go (draw), util.go (format/tokenize), main.go (loop/keys)"
+decisions:
+  D01: "collector keeps *process.Process objects between ticks so CPUPercent yields per-interval deltas"
+  D02: "drawing writes runes directly via tcell SetContent — no widget tree; clipping is free"
+data_model:
+  snapshot: [host, uptime, load, ntasks, cpus, memPct, memUsed, swapPct, swapUsed, disks, rxBps, txBps, topMem, procs, collected]
+  diskInfo: [dev, pct, used, total]
+  procInfo: [pid, user, cpu, mem, rss, swap, cmd]
+  memItem: [name, rss, swap]
+  uiState: [sortKey, reverse, search, searching, offset, selected]
+  collector: [prevRx, prevTx, prevT, procs]
+  cmdToken: [text, kind]
+contracts:
+  sampling:
+    kind: "job"
+    producer: "collect"
+    consumers: "tui"
+    idempotency: "each frame replaces the previous snapshot wholesale"
+    on_failure: "per-metric errors tolerated; frame renders with zero values"
+    rules: "COL-R01, COL-R02, COL-R03, COL-R04"
+  proc-kill:
+    kind: "job"
+    producer: "tui"
+    consumers: "external OS processes"
+    idempotency: "Terminating an already-dead pid is a no-op"
+    on_failure: "error ignored; the row simply stays until the process exits"
+    rules: "TUI-R08, A02"
+external: ["external OS processes"]
+structure:
+  - "main.go (flags, tick loop, key dispatch, kill)"
+  - "collect.go (snapshot + collector)"
+  - "render.go (draw + styles + bars)"
+  - "util.go (fmtBytes/fmtBps/truncate/sanitize/tokenize)"
+error_handling:
+  collect: "each gopsutil error -> zero value, never fatal"
+  run: "screen init errors return to main -> 'vytop:' + exit 1; flag misuse exits 2"
