@@ -1,16 +1,16 @@
-# Regras do projeto
+# Project rules
 
-Utilitários CLI em Go. Toda ferramenta deste projeto deve:
+Go CLI utilities. Every tool in this project must:
 
-- ser escrita em Go, com boas práticas e segurança (`gofmt`, `go vet`, tratamento de erros);
-- compilar em Windows, Linux e macOS — recursos específicos de SO ficam isolados via build tags, com a limitação documentada;
-- ser documentada (README próprio + `-h`/`--help` completo);
-- ter testes (`go test ./...` passando);
-- usar versionamento semântico e Conventional Commits;
-- ser configurável por flags e/ou arquivo de configuração, com defaults sensatos (precedência: flag > env > config);
-- suportar `-v`/`-vv`/`-vvv` para verbosidade crescente de debug;
-- sem argumentos, exibir o help precedido de cabeçalho com nome e versão; suportar `--version`;
-- falhar de forma limpa: mensagens úteis, exit code ≠ 0 e shutdown gracioso em SIGINT/SIGTERM;
-- aplicar padrões de projeto (GoF) apenas quando agregarem clareza.
+- be written in Go, following best practices and security (`gofmt`, `go vet`, error handling);
+- compile on Windows, Linux and macOS — OS-specific features are isolated via build tags, with the limitation documented;
+- be documented (own README + complete `-h`/`--help`);
+- have tests (`go test ./...` passing);
+- use semantic versioning and Conventional Commits;
+- be configurable via flags and/or a config file, with sensible defaults (precedence: flag > env > config);
+- support `-v`/`-vv`/`-vvv` for increasing debug verbosity;
+- with no arguments, print help preceded by a header with name and version; support `--version`;
+- fail cleanly: useful messages, non-zero exit code and graceful shutdown on SIGINT/SIGTERM;
+- apply design patterns (GoF) only when they add clarity.
 
-Build/install: `make install` em cada ferramenta cria symlink do binário em `./bin/` na raiz.
+Build/install: `make install` in each tool symlinks the binary into `./bin/` at the root.
