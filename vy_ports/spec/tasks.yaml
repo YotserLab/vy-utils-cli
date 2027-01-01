@@ -1,0 +1,8 @@
+# Small vertical slices. Each task cites rules and/or decisions; story groups it (P1 = MVP).
+T01: {title: "Module setup: go.mod, deps (gopsutil, tcell), version.go, Makefile, .gitignore", decisions: [D01, D02], files: [go.mod, version.go, Makefile, .gitignore], status: done}
+T02: {title: "Socket inventory: collect, enrich, filter, sort", story: PRT-UC01, rules: [PRT-R01, PRT-R02, PRT-R03, PRT-R04, PRT-R05], decisions: [D01], depends_on: [T01], files: [collect.go, collect_test.go], status: done}
+T03: {title: "One-shot CLI: flags, table/JSON render, exit codes", story: CLI-UC01, rules: [CLI-R01, CLI-R02, CLI-R03, CLI-R08, CLI-R09, CLI-R11], decisions: [D02], depends_on: [T02], files: [main.go, version.go, main_test.go], status: done}
+T04: {title: "Kill target resolution + signal semantics (TERM/-9, already-gone)", story: PRT-UC02, rules: [PRT-R06, PRT-R07, PRT-R08], decisions: [D03], depends_on: [T03], files: [kill.go], status: done}
+T05: {title: "Kill UX: confirmation prompt, -y, per-PID outcomes, exit codes", story: CLI-UC02, rules: [CLI-R04, CLI-R05, CLI-R06], decisions: [D04], depends_on: [T04], files: [kill.go, kill_test.go], status: done}
+T06: {title: "-watch TUI: table refresh, sort/search keys, k kill overlay", story: CLI-UC03, rules: [CLI-R07, CLI-R10], depends_on: [T03, T05], files: [watch.go, watch_test.go], status: done}
+T07: {title: "JSON output polish + edge coverage", story: CLI-UC04, rules: [CLI-R03], depends_on: [T03], files: [main.go, main_test.go], status: done}

@@ -11,6 +11,7 @@ shared dependencies, every Linux binary symlinked into `./bin`.
 | [`vy_vtt_convert`](vy_vtt_convert/) | `vyvtt` | WebVTT (`.vtt`) subtitle converter — outputs srt, txt, ass/ssa, sbv, ttml/dfxp, vtt, json and csv, with glob inputs, stdin piping and batch output. Zero external dependencies. |
 | [`vy_top_dashboard`](vy_top_dashboard/) | `vytop` | htop-style TUI system monitor: per-core CPU bars, memory/swap, disk and network rates, plus a sortable/searchable process table with kill support (gopsutil + tcell). |
 | [`vy_nfs_mount_status`](vy_nfs_mount_status/) | `vynfs` | NFS mount health reporter: parses `/proc/self/mountstats` (mount opts, transport stats, per-op RPC timings), probes mount latency, optionally checks server health over ssh, and ships a zero-dependency ANSI watch TUI. |
+| [`vy_ports`](vy_ports/) | `vyport` | Lists open TCP/UDP sockets mapped to their owning process (filters by port/pid/proc/proto, sort, JSON output), a live tcell watch TUI, and `vyport kill <port>` to free a port with a [y/N] confirmation — SIGTERM or `-9`. |
 
 ## Common conventions
 
@@ -32,6 +33,7 @@ cd vy_cpu_limit        && make          # or make all
 cd vy_vtt_convert      && make
 cd vy_top_dashboard    && make
 cd vy_nfs_mount_status && make
+cd vy_ports            && make
 ```
 
 The Fyne GUI binary (`vycpulimit-gui`) needs CGO with the X11/GL headers — see
@@ -52,5 +54,6 @@ vy-utils-cli/
 ├── vy_cpu_limit/         # module vycpulimit
 ├── vy_top_dashboard/     # module vytop
 ├── vy_vtt_convert/       # module vyvtt
-└── vy_nfs_mount_status/  # module vynfs
+├── vy_nfs_mount_status/  # module vynfs
+└── vy_ports/             # module vyport
 ```

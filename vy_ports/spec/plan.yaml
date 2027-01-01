@@ -1,0 +1,28 @@
+# Technical plan: how the spec will be built. Business rules stay in domains/.
+stack:
+  language: "Go 1.24 (module vyport)"
+  sockets: "gopsutil/v4 net.ConnectionsPid + process (same dep family as vytop)"
+  tui: "tcell/v2 SimulationScreen-testable table"
+  output: "stdlib text/tabwriter + encoding/json"
+decisions:
+  D01: "gopsutil for socket+process inventory (why: cross-platform Linux/macOS/Windows without parsing /proc/net/* per-OS; rejected: manual /proc parsing — Linux-only, reinvents uid->name mapping)"
+  D02: "single-package main layout like vynfs/vytop (why: S-size tool; internal/ packages add indirection without payoff at ~500 LOC)"
+  D03: "kill resolves targets at invocation time from a fresh collect, not from the last listing (why: the table may be stale; resolution must reflect current kernel state — PRT-R06/R08)"
+  D04: "confirmation reads from stdin with explicit non-tty abort (why: scripts must not hang on a hidden prompt — CLI-R05)"
+data_model:
+  socket: ["proto: tcp|udp (+4/6)", "laddr: ip", "lport: 0..65535", "raddr: ip", "rport: 0..65535", "state: string", "pid: int (0 = unresolved)", "uid: int"]
+  processRef: ["pid: int", "name: string", "exe: string", "username: string ('-' when unknown)"]
+  tableRow: ["proto", "local: ip:port", "remote: ip:port|-", "state", "pid: int|-", "user", "process"]
+  killResult: ["pid", "outcome: killed|already-gone|failed", "detail"]
+contracts: "na: local CLI, no producers/consumers beyond stdout"
+external: []
+structure:
+  - "main.go — flags, run() injectable, table/JSON render, kill flow"
+  - "collect.go — socket inventory + process enrichment + filters + sort"
+  - "kill.go — resolve targets, signal, confirmation prompt"
+  - "watch.go — tcell TUI (table refresh, sort/search/kill keys, confirm overlay)"
+  - "version.go — const version"
+error_handling:
+  cli: "flag misuse exits 2 with usage on stderr (CLI-R08/R11); empty result exits 1 (CLI-R09); kill outcomes aggregate to exit 0/1 (CLI-R06)"
+  collect: "unresolvable PIDs and dead processes degrade to '-' (PRT-R02/R03), never fail the listing"
+  watch: "collect errors print in the TUI footer and retry next tick"

@@ -1,0 +1,38 @@
+# Root spec. One sentence per item. Text containing ": " needs quotes.
+spec_version: 3
+size: S
+vision: Ops tool that lists open sockets mapped to owning processes and kills the process bound to a port.
+users:
+  admin: "ops/dev person running the tool on a host to find who owns a port and free it"
+scope:
+  - "list TCP/UDP sockets (all states) with PID, user and process name"
+  - "filter by port, pid, process name, protocol and listen-only"
+  - "kill the process(es) bound to a port with confirmation"
+  - "live watch TUI with sort, search and kill"
+out_of_scope:
+  - "traffic capture or bandwidth metrics (no packet inspection)"
+  - "remote hosts (local machine only; no ssh/agent)"
+  - "unix domain sockets and raw/netlink stats"
+  - "firewall rules, iptables or port opening/closing"
+  - "process management beyond kill (no start/restart/nice)"
+domains: [ports, cli]
+non_functional:
+  NF01: "a full socket listing renders in under 500ms on a host with ~5k sockets; watch refresh reuses the same collect path"
+  NF02: "all dependencies are pinned to exact versions via go.mod/go.sum and upgraded deliberately"
+constraints: "na: single-maintainer CLI, no infra"
+assumptions:
+  A01: "socket inventory via gopsutil net.Connections works on Linux/macOS/Windows; sockets owned by other users show pid 0 and are printed with '-'"
+  A02: "running with no arguments lists sockets (primary action), matching the vytop/vynfs precedent instead of printing help"
+  A03: "-watch TUI is part of the MVP (user confirmed)"
+open_questions: []
+discarded_packs:
+  api: "no backend API; local CLI only"
+  audit: "no multi-user audit trail needed for a local diagnostic tool"
+  auth: "no accounts or login; OS permissions already gate kill"
+  data: "nothing persists between runs"
+  files: "no file upload/download/generation"
+  integrations: "no external APIs; reads local kernel tables only"
+  lgpd: "no personal data collected or stored"
+  listings: "listing rules live in the ports domain (S size)"
+  multi-tenant: "single host, single user"
+  notifications: "no email/push/SMS"

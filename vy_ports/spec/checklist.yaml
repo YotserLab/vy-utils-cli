@@ -1,0 +1,23 @@
+# Answers: "yes ID[, ID]" (cite rule ORD-R01, NF01, A01 or D01) | "na: reason" | "?" (pending)
+
+# --- pack base: always (every app)
+base.01: "yes PRT-R01, PRT-R07"   # Who are the actors/roles and what can each one do?
+base.02: "yes PRT-R01, CLI-R01"   # What is the main end-to-end flow (happy path)?
+base.03: "na: sockets are read-only kernel state, no managed lifecycle"   # Which entities have a lifecycle and which transitions are forbidden?
+base.04: "yes CLI-R11, PRT-R04"   # Which data is required, unique or validated (format, limits)?
+base.05: "yes PRT-R03, PRT-R08, CLI-R06, CLI-R09"   # What happens on failures (validation, network, external service) and what does the user see?
+base.06: "yes CLI-R05, PRT-R07"   # Are there destructive operations? Soft or hard delete, and is there a confirmation?
+base.07: "na: no money, dates or sensitive calculations"   # Are there calculations or sensitive values (money, dates, rounding, currency)?
+base.08: "yes CLI-R09, CLI-R06"   # How does the first access / empty state behave?
+base.09: "yes CLI-R08, PRT-R04"   # How is the app configured and deployed (variables, secrets, environments)?
+base.10: "yes PRT-R01, CLI-R01, CLI-R04, CLI-R07"   # What is the MVP definition of done (what must work to ship)?
+
+# --- pack security: always (every app)
+security.01: "yes CLI-R11"   # Is every external input validated on the server (type, size, format)?
+security.02: "na: local single-user tool; OS permissions gate kill"   # Is authorization checked per resource/action in the backend, not just hidden in the UI?
+security.03: "na: no secrets exist in the codebase"   # Are secrets and keys kept out of the code and the repository?
+security.04: "yes PRT-R07"   # Protection against injection (SQL/command) and XSS in rendered output?
+security.05: "na: no sessions, cookies or HTTP surface"   # CSRF/CORS/cookies (HttpOnly, Secure, SameSite) defined for the session mechanism used?
+security.06: "na: no network endpoints; kill is local and user-confirmed"   # Rate limit or abuse protection on sensitive endpoints?
+security.07: "na: logs show only pids/ports/hosts, no sensitive data"   # Is sensitive data masked in logs and error responses?
+security.08: "yes NF02"   # Are dependencies pinned and is there a plan to patch vulnerabilities?

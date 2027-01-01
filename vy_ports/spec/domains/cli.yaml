@@ -1,0 +1,56 @@
+# Cohesive business domain. Max. 15 rules; above that, split the domain.
+domain: cli
+prefix: CLI
+summary: command surface — table/JSON output, kill confirmation UX, watch TUI, flags and exit codes
+entities:
+  tableRow: [proto, local, remote, state, pid, user, process]
+  killResult: [pid, outcome, detail]
+states: "na: one-shot render or a watch render loop without persisted state"
+permissions:
+  admin: [list, json, kill, watch]
+rules:
+  CLI-R01: default invocation prints a header line then a table with columns PROTO, LOCAL, REMOTE, STATE, PID, USER, PROCESS, one row per socket
+  CLI-R02: addresses print as ip:port; an unspecified remote (0.0.0.0:0 or [::]:0) prints as "-"
+  CLI-R03: -json prints the socket array as JSON to stdout instead of the table
+  CLI-R04: "vyport kill <port> resolves the LISTEN PIDs on that port and signals each one, printing a per-PID result line"
+  CLI-R05: each kill asks "Kill PID <pid> (<name>) on :<port>? [y/N]" on the terminal; -y/--force skips every prompt; without -y a non-tty stdin aborts with exit 1
+  CLI-R06: kill exits 0 when every target was signalled, 1 when none was or any failed, 2 on flag misuse; the per-PID outcomes print to stdout
+  CLI-R07: -watch opens a tcell TUI refreshing every -i interval (default 1s) with the same table; q or Ctrl+C exits, s cycles sort keys, / enters search filtering by substring
+  CLI-R08: -v/-vv/-vvv stack verbosity; -version prints "vyport <semver>" and exits 0; -h prints usage with name and version; unknown flags exit 2 via the flag package
+  CLI-R09: when filters leave zero sockets in one-shot mode the tool prints "no matching sockets" to stderr and exits 1
+  CLI-R10: pressing k in watch mode resolves and signals the selected socket's PID through the same kill flow, asking a Y/N overlay; Esc or N cancels
+  CLI-R11: -port values and the kill <port> argument must be integers in 1..65535 (comma list allowed for -port); anything else exits 2 with a usage error
+use_cases:
+  CLI-UC01:
+    priority: P1
+    story: Admin runs the tool and reads the socket table
+    rules: [CLI-R01, CLI-R02, CLI-R08, CLI-R09, CLI-R11]
+    acceptance:
+      - "Given sockets exist, when the tool runs, then a PROTO/LOCAL/REMOTE/STATE/PID/USER/PROCESS table prints"
+      - "Given -port abc, when parsed, then exit code is 2 with a usage error"
+      - "Given -version, when parsed, then the semver prints and exit is 0"
+  CLI-UC02:
+    priority: P1
+    story: Admin kills the process bound to a port without accidental kills
+    rules: [CLI-R04, CLI-R05, CLI-R06]
+    acceptance:
+      - "Given a LISTEN pid on :8080, when 'kill 8080' runs on a tty, then a [y/N] prompt gates the signal"
+      - "Given -y, when kill runs, then no prompt appears and the result lines print"
+      - "Given no LISTEN on :9999, when kill runs, then exit is 1 with a not-found message"
+  CLI-UC03:
+    priority: P2
+    story: Admin watches sockets live and kills from the TUI
+    rules: [CLI-R07, CLI-R10]
+    acceptance:
+      - "Given -watch, when the TUI opens, then the table refreshes each interval until q or Ctrl+C"
+      - "Given a selected row and k pressed, when the Y/N overlay is confirmed with Y, then the pid is signalled"
+  CLI-UC04:
+    priority: P3
+    story: Admin scripts against the tool's output
+    rules: [CLI-R03]
+    acceptance:
+      - "Given -json, when the tool runs, then stdout is a JSON array of socket objects"
+edge_cases:
+  - "kill <port> with invalid number -> CLI-R11"
+  - "no sockets match filters -> CLI-R09"
+  - "stdin piped without -y on kill -> CLI-R05"
