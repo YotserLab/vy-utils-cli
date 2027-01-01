@@ -60,7 +60,7 @@ func newFlagSet(errW io.Writer, o *opts, version *bool) *flag.FlagSet {
 	fs.StringVar(&portCSV, "port", "", "filter by port(s), comma list (e.g. 80,443)")
 	fs.IntVar(&pidFilter, "pid", 0, "filter by PID")
 	fs.StringVar(&o.f.proc, "proc", "", "filter by process name substring")
-	fs.StringVar(&o.f.proto, "proto", "all", "protocol: tcp|udp|all")
+	fs.StringVar(&o.f.proto, "proto", "all", "protocol: tcp|udp|tcp4|tcp6|udp4|udp6|all")
 	fs.BoolVar(&o.f.listen, "listen", false, "LISTEN sockets only")
 	fs.StringVar(&o.sortKey, "sort", "port", "sort key: port|pid|proto|proc|state")
 	fs.BoolVar(&o.json, "json", false, "JSON output")

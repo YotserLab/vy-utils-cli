@@ -16,6 +16,7 @@ func fakeStats() []net.ConnectionStat {
 		{Fd: 5, Family: 2, Type: 1, Laddr: net.Addr{IP: "10.0.0.1", Port: 40000}, Raddr: net.Addr{IP: "10.0.0.2", Port: 443}, Status: "ESTABLISHED", Uids: uid, Pid: 222},
 		{Fd: 6, Family: 2, Type: 2, Laddr: net.Addr{IP: "0.0.0.0", Port: 53}, Raddr: net.Addr{IP: "0.0.0.0", Port: 0}, Status: "NONE", Uids: uid, Pid: 333},
 		{Fd: 0, Family: 2, Type: 1, Laddr: net.Addr{IP: "127.0.0.1", Port: 5555}, Raddr: net.Addr{IP: "0.0.0.0", Port: 0}, Status: "LISTEN", Uids: nil, Pid: 0},
+		{Fd: 0, Family: 2, Type: 1, Laddr: net.Addr{IP: "1.2.3.4", Port: 0}, Raddr: net.Addr{IP: "0.0.0.0", Port: 0}, Status: "NONE", Uids: nil, Pid: 0},
 	}
 }
 
@@ -46,7 +47,7 @@ func TestCollectEnrichesAndDegrades(t *testing.T) { // PRT-R01, PRT-R02, PRT-R03
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(socks) != 5 {
+	if len(socks) != 5 { // the address-less row is omitted — PRT-R09
 		t.Fatalf("n=%d", len(socks))
 	}
 	if socks[0].Proc != "nginx" || socks[0].User != "can" {
@@ -86,6 +87,15 @@ func TestFilters(t *testing.T) { // PRT-R04
 	udp := applyFilters(socks, filters{proto: "udp"})
 	if len(udp) != 1 || udp[0].Proto != "udp4" {
 		t.Fatalf("proto filter: %+v", udp)
+	}
+	tcp4 := applyFilters(socks, filters{proto: "tcp4"})
+	for _, s := range tcp4 {
+		if s.Proto != "tcp4" {
+			t.Fatalf("exact proto filter leaked %s", s.Proto)
+		}
+	}
+	if len(applyFilters(socks, filters{proto: "tcp6"})) != 1 {
+		t.Fatal("tcp6 filter")
 	}
 	and := applyFilters(socks, filters{ports: []uint16{8080}, listen: true, proc: "NGIN"})
 	if len(and) != 2 {

@@ -87,6 +87,9 @@ func collect() ([]socket, error) {
 	}
 	socks := make([]socket, 0, len(stats))
 	for _, c := range stats {
+		if c.Laddr.Port == 0 && c.Raddr.Port == 0 { // PRT-R09
+			continue
+		}
 		s := socket{
 			Proto: protoName(c),
 			LAddr: c.Laddr.IP, LPort: c.Laddr.Port,
@@ -123,12 +126,16 @@ func matchPorts(s socket, ports []uint16) bool {
 	return false
 }
 
-// matchProto filters by tcp|udp|all prefix (PRT-R04).
+// matchProto filters by tcp|udp family or exact tcp4/tcp6/udp4/udp6 (PRT-R04).
 func matchProto(s socket, proto string) bool {
-	if proto == "" || proto == "all" {
+	switch proto {
+	case "", "all":
 		return true
+	case "tcp", "udp":
+		return strings.HasPrefix(s.Proto, proto)
+	default:
+		return s.Proto == proto
 	}
-	return strings.HasPrefix(s.Proto, proto)
 }
 
 // applyFilters returns the subset matching every active filter (PRT-R04).
