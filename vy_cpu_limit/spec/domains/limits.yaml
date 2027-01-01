@@ -1,0 +1,46 @@
+domain: limits
+prefix: LIM
+summary: "Validation and safe write ordering when applying min/max/governor/EPP to a policy domain."
+entities:
+  Request: [min, max, governor, epp]
+states: "na: requests are one-shot writes, no lifecycle"
+permissions:
+  operator: [request changes]
+  admin: [write sysfs]
+rules:
+  LIM-R01: "Governor is written first, then EPP, then limits, because a governor switch may reset min/max"
+  LIM-R02: "A request with only Min above the current Max is rejected with a 'set -max too' hint"
+  LIM-R03: "A request with only Max below the current Min is rejected with a 'set -min too' hint"
+  LIM-R04: "Min above Max is rejected, and limits outside cpuinfo_min/max are rejected with the hardware range in the error"
+  LIM-R05: "When both limits are set and the new Min exceeds the current Max, Max is written before Min; otherwise Min first — so min<=max holds at every intermediate write"
+  LIM-R06: "Nil Request fields leave the corresponding sysfs file untouched"
+  LIM-R07: "On Windows the percentage is clamped: min to [0,100], max to [5,100]"
+  LIM-R08: "A backend Apply with all fields nil is a no-op for limits (CLI rejects empty sets earlier)"
+use_cases:
+  LIM-UC01:
+    priority: P1
+    story: "Operator raises the minimum above the current maximum in a single set"
+    rules: [LIM-R05, LIM-R06]
+    acceptance:
+      - "Given a domain at 400-2400 MHz, when `set -cpu 0 -min 3000 -max 4000`, then scaling_max_freq is written before scaling_min_freq so sysfs never sees min>max"
+  LIM-UC02:
+    priority: P1
+    story: "Operator sets only one side in a way that would cross the other limit"
+    rules: [LIM-R02, LIM-R03]
+    acceptance:
+      - "Given max 2400 MHz, when `set -min 3000` alone, then an error asks for -max; given min 800 MHz, when `set -max 400` alone, then an error asks for -min"
+  LIM-UC03:
+    priority: P2
+    story: "Operator mixes governor, EPP and limits in one set"
+    rules: [LIM-R01, LIM-R06]
+    acceptance:
+      - "Given any domain, when `set -governor performance -epp performance -min 400 -max 3900`, then the writes happen in governor, EPP, limits order"
+  LIM-UC04:
+    priority: P2
+    story: "Operator asks for limits beyond hardware"
+    rules: [LIM-R04]
+    acceptance:
+      - "Given cpuinfo range 400-4200 MHz, when `set -min 100`, then an error reports the [400, 4200] range"
+edge_cases:
+  - "setting min above current max with both fields -> LIM-R05"
+  - "single-sided crossing request -> LIM-R02, LIM-R03"

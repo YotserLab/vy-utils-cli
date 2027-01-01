@@ -1,0 +1,70 @@
+domain: app
+prefix: APP
+summary: "CLI surface, Fyne GUI cards, system tray and the pkexec-elevated helper that powers non-root applies."
+entities:
+  Helper: [protocol, idle_timeout]
+  TrayItem: [icon, menu]
+  Watcher: [bus_name, object_path, interface]
+states:
+  Helper: "absent -> ready -> dead (stdin EOF or 10min idle)"
+  Watcher: "probing -> present | absent"
+permissions:
+  operator: [run CLI, run GUI, spawn helper via pkexec]
+  admin: [helper writes sysfs as root]
+rules:
+  APP-R01: "With no arguments the tool prints the header (name, version, OS) plus usage and exits 0; version/-version prints only the header"
+  APP-R02: "-v/-vv/-vvv stack to verbosity 1/2/3 (dbg prints at level); -cpu accepts 'all', empty, or an integer >=0, anything else is an error"
+  APP-R03: "set requires at least one of -min, -max, -governor, -epp; on success it prints 'applied to X' followed by the target's status"
+  APP-R04: "status prints one row per domain (cpuN-M when shared) or a JSON array with -json; any command error prints 'vycpulimit: <err>' to stderr and exits 1"
+  APP-R05: "The GUI shows an All-CPUs card plus one card per domain, each with Min/Max slider+entry+steppers on a scrollable body; checking All-CPUs disables every per-CPU control"
+  APP-R06: "Apply writes the All-CPUs pair to every domain when checked, else each card's own pair to its domain; card entries that fail integer parsing abort with an error dialog"
+  APP-R07: "GUI governor/EPP selects are global and are sent only when different from each target domain's current value"
+  APP-R08: "Each card shows a `cur:` label refreshed every 3s from a fresh Policies() snapshot, never touching sliders or entries"
+  APP-R09: "Apply tries a direct provider write; when sysfs is not writable it spawns `pkexec vycpulimit helper` once per session, so one polkit prompt covers all later applies"
+  APP-R10: "The helper prints READY, answers each 'SET cpu=N [min=] [max=] [governor=] [epp=]' line with OK or ERR reason, rejects non-SET lines and bad fields, and exits on stdin EOF or 10 minutes idle"
+  APP-R11: "SNI registration is tried across bus names x object paths x interface names; a probe of IsStatusNotifierHostRegistered decides close-to-tray vs quit, and no real watcher means no registration attempt"
+  APP-R12: "The GUI requires an X11 display; an unreachable display surfaces a clean error instead of a GLFW panic"
+  APP-R13: "The tray menu offers Settings, one Governor quick-switch per available governor (applied to all domains), Refresh and Quit"
+  APP-R14: "The window title and the bold header show the app name plus version"
+use_cases:
+  APP-UC01:
+    priority: P1
+    story: "Operator caps all CPUs from the CLI"
+    rules: [APP-R02, APP-R03, APP-R04]
+    acceptance:
+      - "Given writable sysfs, when `vycpulimit set -min 400 -max 2400`, then every domain is updated and a status table is printed; when `set` with no flags, then an error lists the required flags"
+  APP-UC02:
+    priority: P1
+    story: "Operator adjusts every CPU in the GUI in one apply"
+    rules: [APP-R05, APP-R06, APP-R07, APP-R09]
+    acceptance:
+      - "Given the window open with All-CPUs checked, when the user moves the sliders and clicks Apply, then every domain receives the pair and at most one polkit prompt appears for the session"
+  APP-UC03:
+    priority: P2
+    story: "Operator tunes one CPU individually"
+    rules: [APP-R05, APP-R06]
+    acceptance:
+      - "Given All-CPUs unchecked, when cpu2's card is edited and Apply is clicked, then only cpu2's domain is written"
+  APP-UC04:
+    priority: P1
+    story: "Non-root apply elevates once per GUI session"
+    rules: [APP-R09, APP-R10]
+    acceptance:
+      - "Given sysfs not writable, when Apply is clicked twice, then the first spawns the pkexec helper (one prompt) and the second reuses the live helper"
+  APP-UC05:
+    priority: P2
+    story: "Window close matches tray availability"
+    rules: [APP-R11, APP-R13]
+    acceptance:
+      - "Given a real watcher on the session bus, when the window is closed, then it hides to the tray; given no watcher, when closed, then the app exits instead of going zombie"
+  APP-UC06:
+    priority: P3
+    story: "Script consumes machine-readable status"
+    rules: [APP-R04]
+    acceptance:
+      - "Given any machine, when `vycpulimit status -json`, then a JSON array of Policy objects is printed"
+edge_cases:
+  - "GUI launched on a headless box -> APP-R12"
+  - "helper killed between applies -> APP-R09 respawns it"
+  - "sysfs error mid-apply with the helper -> APP-R10 returns ERR, dialog shows it"
+  - "MATE/Xfce session with a dummy org.x claimant -> APP-R11 probe fails, app quits on close"

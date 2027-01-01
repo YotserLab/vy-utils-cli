@@ -1,0 +1,22 @@
+# Small vertical slices. Each task cites rules and/or decisions; story groups it (P1 = MVP).
+# Baseline tasks document what already exists (status: done); T07/T08 are gaps.
+# Residual untestable gaps (platform/session-locked): APP-R09 (pkexec),
+# APP-R12 (real X display), APP-R13 (real tray), LIM-R07 + POL-R12..14
+# (windows build tag), POL-R15 (non-linux/windows).
+T01: {title: "Sysfs provider: domains, policies, units", story: POL-UC01, rules: [POL-R01, POL-R02, POL-R03, POL-R04, POL-R05, POL-R06, POL-R07, POL-R11], decisions: [D01, D03], status: done, files: [internal/cpufreq/cpufreq.go, internal/cpufreq/linux.go]}
+T02: {title: "Apply targeting and per-domain error join", story: POL-UC02, rules: [POL-R08, POL-R09, POL-R10], depends_on: [T01], status: done, files: [internal/cpufreq/linux.go]}
+T03: {title: "Safe write order and limit validation", story: LIM-UC01, rules: [LIM-R01, LIM-R02, LIM-R03, LIM-R04, LIM-R05, LIM-R06, LIM-R08], depends_on: [T01], status: done, files: [internal/cpufreq/linux.go]}
+T04: {title: "Windows powercfg provider and platform stubs", story: POL-UC03, rules: [POL-R12, POL-R13, POL-R14, POL-R15, LIM-R07], decisions: [D01], depends_on: [T01], status: done, files: [internal/cpufreq/windows.go, internal/cpufreq/other.go]}
+T05: {title: "CLI commands, flags, verbosity, helper REPL", story: APP-UC01, rules: [APP-R01, APP-R02, APP-R03, APP-R04, APP-R10], depends_on: [T01, T03], status: done, files: [main.go, version.go]}
+T06: {title: "Fyne GUI cards, tray and watcher probe", story: APP-UC02, rules: [APP-R05, APP-R06, APP-R07, APP-R08, APP-R09, APP-R11, APP-R12, APP-R13, APP-R14], decisions: [D02, D03, D04], depends_on: [T05], status: done, files: [internal/gui/gui_fyne.go, internal/gui/gui_stub.go, third_party/systray/systray_unix.go]}
+T07: {title: "Tests for CLI flags, parseCPU and helperApply protocol", status: done, rules: [APP-R01, APP-R02, APP-R03, APP-R04, APP-R10], depends_on: [T05], files: [main_test.go]}
+T08: {title: "Tests for watcher probe and GUI apply paths", status: done, rules: [APP-R05, APP-R06, APP-R07, APP-R08, APP-R09, APP-R11, APP-R12, APP-R13, APP-R14], depends_on: [T06], files: [internal/gui/gui_test.go]}
+T09: {title: "Per-CPU selective apply in the GUI", story: APP-UC03, rules: [APP-R05, APP-R06], depends_on: [T06], status: done, files: [internal/gui/gui_fyne.go]}
+T10: {title: "pkexec helper session management", story: APP-UC04, rules: [APP-R09, APP-R10], decisions: [D04], depends_on: [T05], status: done, files: [internal/gui/gui_fyne.go, main.go]}
+T11: {title: "Close-to-tray vs quit behavior", story: APP-UC05, rules: [APP-R11, APP-R13], depends_on: [T06], status: done, files: [internal/gui/gui_fyne.go]}
+T12: {title: "JSON status output", story: APP-UC06, rules: [APP-R04], depends_on: [T05], status: done, files: [main.go]}
+T13: {title: "Reject single-sided crossing requests", story: LIM-UC02, rules: [LIM-R02, LIM-R03], depends_on: [T01], status: done, files: [internal/cpufreq/linux.go]}
+T14: {title: "Ordered governor/EPP/limits write", story: LIM-UC03, rules: [LIM-R01, LIM-R06], depends_on: [T03], status: done, files: [internal/cpufreq/linux.go]}
+T15: {title: "Hardware-range limit rejection", story: LIM-UC04, rules: [LIM-R04], depends_on: [T03], status: done, files: [internal/cpufreq/linux.go]}
+T16: {title: "Unsupported platform error", story: POL-UC04, rules: [POL-R15], depends_on: [T01], status: done, files: [internal/cpufreq/other.go]}
+T17: {title: "Backend coverage gaps (units, fallbacks, windows mapping)", status: done, rules: [POL-R03, POL-R04, POL-R05, POL-R06, POL-R12, POL-R13, POL-R14, POL-R15, LIM-R07, LIM-R08], depends_on: [T04], files: [internal/cpufreq/cpufreq_test.go]}

@@ -1,0 +1,44 @@
+# Root spec. One sentence per item. Text containing ": " needs quotes.
+spec_version: 3
+size: M
+vision: "vycpulimit lets desktop users inspect and cap CPU frequency policies (min/max, governor, EPP) via CLI and a tray-aware GUI, cloning the KDE CPU frequency panel."
+users:
+  operator: "desktop user tuning the power/perf balance of their own machine; may lack sysfs write permission"
+  admin: "the same operator after a one-time polkit elevation (helper path)"
+scope:
+  - "read CPU frequency policies per domain on Linux (sysfs) and Windows (powercfg)"
+  - "apply min/max/governor/EPP to one CPU or to every domain"
+  - "CLI: status/set/governors/gui/version with -v/-vv/-vvv verbosity"
+  - "Fyne GUI with system tray; one polkit prompt per GUI session"
+out_of_scope:
+  - "persistence across reboot: sysfs values are kernel state, there is no config file"
+  - "per-CPU frequencies inside a shared related_cpus domain (kernel constraint)"
+  - "undervolting, turbo/boost toggles, temperature or fan control"
+  - "AppIndicator/Ayatana trays (only StatusNotifierWatcher is supported)"
+domains: [policy, limits, app]
+non_functional:
+  NF01: "the GUI is optional: plain `go build` must produce the CLI without CGO or X11/GL headers (build tag gui)"
+  NF02: "status and set must work on real sysfs with no setup when the user already has write permission"
+constraints:
+  stack: "Go 1.26+, single binary; GUI build needs CGO + GL/X11 dev headers"
+  privilege: "sysfs writes need W_OK; elevation via pkexec only, no daemon"
+  gui: "Fyne v2.8, x11 tag only (no wayland)"
+assumptions:
+  A01: "governor and EPP are applied from one global select in the GUI even though sysfs allows per-domain values"
+  A02: "MHz display truncates sysfs kHz via integer division (no rounding)"
+  A03: "org.x.StatusNotifierWatcher may be owned by a dummy claimant (MATE update-notifier); the app probes the interface, not just the name"
+open_questions: []
+discarded_packs:
+  api: "no network API; CLI and local D-Bus only"
+  audit: "policy changes are local and transient; no audit trail needed"
+  auth: "single local user; no accounts"
+  data: "nothing persisted; kernel sysfs is the store"
+  files: "no upload, download or generation"
+  integrations: "no external APIs; sysfs, powercfg and D-Bus only"
+  lgpd: "no personal data handled"
+  listings: "single fixed settings screen, not a listing app"
+  multi-tenant: "single-user desktop tool"
+  notifications: "no notification delivery"
+  observability: "verbosity flags are enough for a local CLI/GUI tool"
+  operations: "user runs the binary themselves; no service ops"
+  payments: "free tool, no billing"
