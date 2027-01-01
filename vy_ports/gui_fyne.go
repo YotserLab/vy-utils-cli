@@ -23,6 +23,7 @@ import (
 	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/driver/desktop"
 	"fyne.io/fyne/v2/layout"
+	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 	"github.com/godbus/dbus/v5"
 )
@@ -40,7 +41,7 @@ type guiUI struct {
 	trayOK bool
 
 	table    *widget.Table
-	treeTxt  *canvas.Text
+	treeGrid *widget.TextGrid
 	view     *widget.RadioGroup
 	killBtn  *widget.Button
 	sig9     *widget.Check
@@ -76,9 +77,7 @@ func newGUI(a fyne.App, w fyne.Window, o opts) *guiUI {
 		u.table.SetColumnWidth(i, wpx)
 	}
 
-	u.treeTxt = canvas.NewText("", themeFg())
-	u.treeTxt.TextStyle = fyne.TextStyle{Monospace: true}
-	u.treeTxt.TextSize = 12
+	u.treeGrid = widget.NewTextGrid() // monospace multi-line (GUI-R03)
 
 	u.view = widget.NewRadioGroup([]string{"Table", "Tree"},
 		func(string) { u.refreshView() }) // GUI-R03
@@ -164,8 +163,7 @@ func (u *guiUI) refresh() {
 	u.sel = -1
 	u.syncKillBtn()
 	u.table.Refresh()
-	u.treeTxt.Text = treeString(socks, u.o.exe)
-	u.treeTxt.Refresh()
+	u.treeGrid.SetText(treeString(socks, u.o.exe))
 	u.status.SetText(fmt.Sprintf("%d socket(s)", len(socks)))
 }
 
@@ -175,7 +173,7 @@ func (u *guiUI) refreshView() {
 		return // still inside newGUI; build() sets the initial view
 	}
 	if u.view.Selected == "Tree" {
-		u.content.Objects = []fyne.CanvasObject{container.NewScroll(u.treeTxt)}
+		u.content.Objects = []fyne.CanvasObject{container.NewScroll(u.treeGrid)}
 	} else {
 		u.content.Objects = []fyne.CanvasObject{u.table}
 	}
@@ -376,4 +374,4 @@ func joinPorts(ps []uint16) string {
 	return strings.Join(b, ",")
 }
 
-func themeFg() color.Color { return color.RGBA{0xdd, 0xdd, 0xdd, 0xff} }
+func themeFg() color.Color { return theme.Color(theme.ColorNameForeground) }

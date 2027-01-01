@@ -84,7 +84,7 @@ func TestGUITreeToggle(t *testing.T) { // GUI-R03
 	u := newGUI(test.NewApp(), test.NewWindow(nil), opts{sortKey: "port"})
 	u.refresh()
 	u.view.SetSelected("Tree")
-	if !strings.Contains(u.treeTxt.Text, "socket(s)") {
+	if !strings.Contains(u.treeGrid.Text(), "socket(s)") {
 		t.Error("tree view did not render the forest")
 	}
 	u.view.SetSelected("Table")
