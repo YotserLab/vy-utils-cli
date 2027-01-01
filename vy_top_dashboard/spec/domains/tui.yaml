@@ -25,6 +25,7 @@ rules:
   TUI-R12: usage text prints binary name, version and key help; flag parse errors exit 2 via flag package, run errors print "vytop:" and exit 1
   TUI-R13: ESC outside search clears the active filter
   TUI-R14: resize events call s.Sync() to repaint at the new size
+  TUI-R15: -version prints "vytop <semver>" and exits 0
 use_cases:                  # user stories; P1 = MVP, each one testable on its own
   TUI-UC01:
     priority: P1            # P1 | P2 | P3
@@ -36,7 +37,7 @@ use_cases:                  # user stories; P1 = MVP, each one testable on its o
   TUI-UC02:
     priority: P1
     story: Operator navigates, sorts, reverses and quits with keys
-    rules: [TUI-R05, TUI-R06, TUI-R11, TUI-R12]
+    rules: [TUI-R05, TUI-R06, TUI-R11, TUI-R12, TUI-R15]
     acceptance:
       - "Given a list and a keypress, when handleKey runs, then selection/sort/reverse update or quit is requested"
   TUI-UC03:

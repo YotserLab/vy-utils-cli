@@ -7,5 +7,5 @@ T04: {title: "Top-mem aggregation", story: COL-UC03, rules: [COL-R08], depends_o
 T05: {title: "Frame renderer + cmd tokenizer", story: TUI-UC01, rules: [TUI-R01, TUI-R02, TUI-R03, TUI-R04, TUI-R09, TUI-R10, TUI-R14], decisions: [D02], depends_on: [T01], status: done, files: [render.go, util.go]}
 T06: {title: "Key handling: nav/sort/search/quit", story: TUI-UC02, rules: [TUI-R05, TUI-R06, TUI-R07, TUI-R11, TUI-R12, TUI-R13], depends_on: [T03, T05], status: done, files: [main.go]}
 T07: {title: "Kill selected process", story: TUI-UC04, rules: [TUI-R08], depends_on: [T06], status: done, files: [main.go]}
-T08: {title: "Coverage gaps: TUI paths via tcell simulation screen", story: TUI-UC03, rules: [TUI-R02, TUI-R03, TUI-R04, TUI-R05, TUI-R07, TUI-R08, TUI-R09, TUI-R11, TUI-R12, TUI-R13, TUI-R14], depends_on: [T06], status: done, files: [main_test.go]}
+T08: {title: "Coverage gaps: TUI paths via tcell simulation screen", story: TUI-UC03, rules: [TUI-R02, TUI-R03, TUI-R04, TUI-R05, TUI-R07, TUI-R08, TUI-R09, TUI-R11, TUI-R12, TUI-R13, TUI-R14, TUI-R15], depends_on: [T06], status: done, files: [main_test.go]}
 T09: {title: "Coverage gaps: collector state (delta priming, stale PIDs, user/cmd fallbacks, disks, ntasks)", story: TUI-UC05, rules: [COL-R02, COL-R04, COL-R05, COL-R06, COL-R09, COL-R10], depends_on: [T01], status: done, files: [main_test.go]}

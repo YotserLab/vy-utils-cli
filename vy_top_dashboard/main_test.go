@@ -441,3 +441,11 @@ func TestUsageText(t *testing.T) { // TUI-R12
 		}
 	}
 }
+
+func TestVersionFlag(t *testing.T) { // TUI-R15
+	var buf bytes.Buffer
+	printVersion(&buf)
+	if got := buf.String(); got != "vytop "+version+"\n" {
+		t.Fatalf("version output = %q", got)
+	}
+}

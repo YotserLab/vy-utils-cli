@@ -34,11 +34,16 @@ func run(args []string, statsPath string, w, errW io.Writer) int {
 	verbose := fs.Int("v", 0, "verbosity level (-v, -vv, -vvv)")
 	serverSSH := fs.String("server", "", "also query the NFS server via ssh (user@host or bare host for root)")
 	watch := fs.Bool("watch", false, "live TUI dashboard (htop-style)")
+	showVersion := fs.Bool("version", false, "print version and exit")
 	if err := fs.Parse(args); err != nil { // CLI-R08
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}
 		return 2
+	}
+	if *showVersion { // CLI-R11
+		fmt.Fprintf(w, "vynfs %s\n", version)
+		return 0
 	}
 	if *watch { // CLI-R07
 		dashboard()

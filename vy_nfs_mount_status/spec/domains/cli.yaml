@@ -19,6 +19,7 @@ rules:
   CLI-R08: flag misuse exits 2 via flag package; -v/-vv/-vvv stack verbosity levels
   CLI-R09: watch-mode per-op rows show ops/s, timeouts/s and avg rtt over the delta between frames, with a 20-cell block bar scaled to 200ms
   CLI-R10: watch-mode server section refreshes via ssh every 10s using root@<server> unless -server overrides
+  CLI-R11: -version prints "vynfs <semver>" and exits 0
 use_cases:                  # user stories; P1 = MVP, each one testable on its own
   CLI-UC01:
     priority: P1            # P1 | P2 | P3
@@ -42,9 +43,10 @@ use_cases:                  # user stories; P1 = MVP, each one testable on its o
   CLI-UC04:
     priority: P1
     story: Admin relies on standard exit codes and verbosity flags
-    rules: [CLI-R08]
+    rules: [CLI-R08, CLI-R11]
     acceptance:
       - "Given an unknown flag, when parsed, then exit code is 2 with usage on stderr"
+      - "Given -version, when parsed, then the tool prints its semver and exits 0"
 edge_cases:
   - "stat of mount dir fails -> CLI-R04"
   - "ssh unreachable -> CLI-R05"

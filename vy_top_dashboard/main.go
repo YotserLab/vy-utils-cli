@@ -5,6 +5,7 @@ package main
 
 import (
 	"flag"
+	"io"
 	"fmt"
 	"os"
 	"time"
@@ -17,6 +18,7 @@ var (
 	interval = flag.Duration("i", time.Second, "refresh interval (e.g. 500ms, 2s)") // TUI-R11
 	sortFlag = flag.String("sort", "cpu", "initial sort column: cpu, mem, pid")
 	verbose  = flag.Int("v", 0, "verbosity level (-v, -vv, -vvv)")
+	showVer  = flag.Bool("version", false, "print version and exit")
 )
 
 // uiState holds interactive state (selection, scroll, sort, search).
@@ -48,6 +50,11 @@ func (u *uiState) fixScroll(n, maxRows int) { // TUI-R06
 	}
 }
 
+// printVersion writes "vytop <semver>" (TUI-R15).
+func printVersion(w io.Writer) {
+	fmt.Fprintf(w, "vytop %s\n", version)
+}
+
 // usage prints the TUI-R12 usage text (name, version, keys, flags).
 func usage() {
 	out := flag.CommandLine.Output()
@@ -56,9 +63,13 @@ func usage() {
 	flag.PrintDefaults()
 }
 
-func main() { // TUI-R11, TUI-R12
+func main() { // TUI-R11, TUI-R12, TUI-R15
 	flag.Usage = usage
 	flag.Parse()
+	if *showVer { // TUI-R15
+		printVersion(flag.CommandLine.Output())
+		return
+	}
 
 	ui := &uiState{sortKey: *sortFlag, reverse: true}
 	if err := run(ui, *interval); err != nil {

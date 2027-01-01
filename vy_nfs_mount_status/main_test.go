@@ -160,3 +160,14 @@ func TestServerReportFailsSoft(t *testing.T) { // CLI-R05, CLI-R06
 		t.Errorf("want failure line or server output, got %q", buf.String())
 	}
 }
+
+func TestVersionFlag(t *testing.T) { // CLI-R11
+	var w, errW bytes.Buffer
+	if code := run([]string{"-version"}, writeFixture(t, mountstatsFixture), &w, &errW); code != 0 {
+		t.Fatalf("exit = %d", code)
+	}
+	out := w.String()
+	if !strings.HasPrefix(out, "vynfs ") || !strings.Contains(out, version) {
+		t.Fatalf("version output = %q", out)
+	}
+}
