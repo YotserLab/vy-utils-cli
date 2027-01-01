@@ -22,6 +22,7 @@ import (
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/driver/desktop"
+	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/widget"
 	"github.com/godbus/dbus/v5"
 )
@@ -57,7 +58,9 @@ func newGUI(a fyne.App, w fyne.Window, o opts) *guiUI {
 	u.table = widget.NewTable(
 		func() (int, int) { return len(u.socks) + 1, len(guiHeaders) },
 		func() fyne.CanvasObject {
-			return canvas.NewText(" ", themeFg())
+			c := canvas.NewText(" ", themeFg())
+			c.TextSize = 12
+			return c
 		},
 		func(id widget.TableCellID, c fyne.CanvasObject) {
 			u.setCell(id, c.(*canvas.Text))
@@ -69,7 +72,7 @@ func newGUI(a fyne.App, w fyne.Window, o opts) *guiUI {
 		u.syncKillBtn()
 	}
 	u.table.OnUnselected = func(widget.TableCellID) { u.sel = -1; u.syncKillBtn() }
-	for i, wpx := range []float32{70, 250, 250, 110, 80, 80, 260} {
+	for i, wpx := range []float32{80, 290, 290, 120, 90, 90, 320} {
 		u.table.SetColumnWidth(i, wpx)
 	}
 
@@ -111,14 +114,25 @@ func newGUI(a fyne.App, w fyne.Window, o opts) *guiUI {
 	return u
 }
 
-// build lays out filter bar + view toggle + content + status bar (GUI-R01..R03).
+// build lays out a filter row, an actions row, the content (table or
+// tree) and the status bar (GUI-R01..R03).
 func (u *guiUI) build() fyne.CanvasObject {
-	bar := container.NewHBox(
-		u.portE, u.procE, u.protoSel, u.listenC, u.sortSel,
-		u.view, u.killBtn, u.sig9,
+	h := u.portE.MinSize().Height + 4
+	fixed := func(c fyne.CanvasObject, w float32) fyne.CanvasObject {
+		return container.NewGridWrap(fyne.NewSize(w, h), c)
+	}
+	filters := container.NewHBox(
+		fixed(u.portE, 110), fixed(u.procE, 150), fixed(u.protoSel, 90),
+		u.listenC, widget.NewLabel("sort:"), fixed(u.sortSel, 110),
 	)
+	actions := container.NewHBox(
+		u.view, layout.NewSpacer(), u.sig9, u.killBtn,
+	)
+	bar := container.NewVBox(filters, widget.NewSeparator(), actions)
 	u.content = container.NewMax(u.table)
-	return container.NewBorder(bar, u.status, nil, nil, u.content)
+	bottom := container.NewHBox(u.status, layout.NewSpacer())
+	return container.NewBorder(container.NewPadded(bar),
+		container.NewPadded(bottom), nil, nil, u.content)
 }
 
 // currentFilters reads the filter bar into the shared filters struct (GUI-R02).
@@ -326,7 +340,7 @@ func guiRun(o opts, errW io.Writer) (code int) {
 	w := a.NewWindow("vyport " + version)
 	u := newGUI(a, w, o)
 	w.SetContent(u.build())
-	w.Resize(fyne.NewSize(1100, 600))
+	w.Resize(fyne.NewSize(1240, 680))
 	u.installTray()
 	w.SetCloseIntercept(func() { // GUI-R05
 		if u.trayOK {
